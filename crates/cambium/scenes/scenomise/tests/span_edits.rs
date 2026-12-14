@@ -6,10 +6,11 @@
 
 use sceno_backdrops::SceneInput;
 use scenomise::span_edit::{SpanEdit, SpanEditIntent};
+// Test inputs from Graphshell's Cartography backdrop templates.
 const METRE: &str =
-    include_str!("../../../../canvas/cartography/backdrops/templates/metre.json");
+    include_str!("fixtures/metre.json");
 const MUSIC: &str =
-    include_str!("../../../../canvas/cartography/backdrops/templates/progression.json");
+    include_str!("fixtures/progression.json");
 #[test]
 fn metre_and_progressions_share_proposals_without_source_mutation() {
     for json in [METRE, MUSIC] {

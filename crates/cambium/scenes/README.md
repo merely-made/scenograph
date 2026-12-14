@@ -28,7 +28,7 @@ dynamics are carried as configuration for the host to validate and bind.
 
 Saved source bindings identify authority, domain and resource. Disclosed datasets
 carry revisions, field types and occurrences. Owner-offered actions use the
-separate [Chirograph action contract](../../chirograph/src/lib.rs); advertising
+separate Chirograph action contract (`graphshell/crates/chirograph/src/lib.rs`); advertising
 an action does not grant permission to invoke it. Hosts and source owners admit
 commands through their own interfaces.
 
@@ -180,7 +180,7 @@ host startup on both the local-mere and fixture routes; the explicit-stack
 build's browser result is recorded separately in the qualification receipt.
 
 Fixtures and rendering evidence live in
-[`support/design-studies/backdrops`](../../../support/design-studies/backdrops).
+`support/design-studies/backdrops` (`support/design-studies/backdrops`).
 The CPU receipt exercises the actual shared painter with Vello, including
 selection pixel changes and an unmeasured-area sample. Reproduce it with:
 
@@ -199,7 +199,7 @@ and a JSON result. CPU paint evidence, WebAssembly compilation and headed browse
 presentation are separate checks; consult the receipt's qualification record for
 the actual environments exercised.
 
-The [app-adapter receipt](../../../support/design-studies/backdrops/adapters/qualification.json)
+The app-adapter receipt (`support/design-studies/backdrops/adapters/qualification.json`)
 exercises the actual Knot sound-reading exporter, Woodshed Stage chord exporter
 and Signalman GPX/capture exporter. Those app-owned adapters are behind their
 `portable-scenes` feature. Their outputs compile and render through the shared
@@ -229,7 +229,7 @@ syllable positions to this shared structure while retaining stress and rhyme
 meaning. Woodshed's progression adapter is the second consumer: expected
 Roman-numeral roles and arranged song-block spans stay separate. Open slots
 and unplaced material remain explicit, with no inferred conformity judgment.
-See the [decision and reproduction guide](../../../support/design-studies/backdrops/templates/README.md).
+See the decision and reproduction guide (`support/design-studies/backdrops/templates/README.md`).
 
 `scenomise::document::SceneDocument` binds a primary occurrence to a supplied
 scene reading. Its one-MiB total and 32-linked-reading budgets include all

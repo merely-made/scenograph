@@ -7,14 +7,9 @@
 use sceno_backdrops::SceneInput;
 use scenomise::document::{LinkedScene, SceneDocument};
 fn document() -> SceneDocument {
-    let primary = SceneInput::parse(include_str!(
-        "../../../../canvas/cartography/backdrops/templates/progression.json"
-    ))
-    .unwrap();
-    let board = SceneInput::parse(include_str!(
-        "../../../../canvas/cartography/backdrops/fretboard.json"
-    ))
-    .unwrap();
+    // Snapshots of Graphshell's Cartography backdrops; product templates stay there.
+    let primary = SceneInput::parse(include_str!("fixtures/progression.json")).unwrap();
+    let board = SceneInput::parse(include_str!("fixtures/fretboard.json")).unwrap();
     SceneDocument::new(
         primary,
         vec![LinkedScene {
