@@ -8,4 +8,4 @@ host can display and move through a scene without constructing a graph.
 This release holds the name and contains no API yet. The scene contracts it
 presents are [`sceno`](https://crates.io/crates/sceno) and
 [`scenotime`](https://crates.io/crates/scenotime). Development is in
-<https://github.com/merely-made/graphshell>.
+<https://github.com/merely-made/scenograph>.

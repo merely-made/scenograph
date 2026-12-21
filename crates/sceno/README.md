@@ -5,12 +5,12 @@ coordinate spaces, footprints, persisted scores, and scene instances carrying
 representation slots and emphasis channels. It depends on `serde` and
 `serde_json` only.
 
-`sceno` is part of the Graphshell protocol layer
-(`https://github.com/merely-made/graphshell`). The choreography compiler that
-realizes a score into an arranged scene (`scenomise`) and the authoring
-definitions (`scenograph`) live in
-[Cambium](https://github.com/merely-made/cambium/tree/main/crates/cambium/scenes). The runtime that
-diffs, transitions and picks scenes is [`scenotime`](../scenotime).
+`sceno` is the base contract of the
+[Scenograph](https://github.com/merely-made/scenograph) scene engine. The
+choreography compiler that realizes a score into an arranged scene is
+[`scenomise`](../scenomise), and the authoring definitions are
+[`scenograph`](../scenograph). The runtime that diffs, transitions and picks
+scenes is [`scenotime`](../scenotime).
 
 - `SourceRef` / `SourceIx`, `Space` / `SpaceId`, `InstanceId`, `Backdrop`,
   `Footprint`, `Representation`, `ProjectedItem`, `RoutedRelation`, `Region`,

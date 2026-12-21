@@ -6,4 +6,4 @@ holds, so that one view can run with simulated motion or without it.
 
 This release holds the name and contains no API yet. The view it serves is
 [`scenery`](https://crates.io/crates/scenery). Development is in
-<https://github.com/merely-made/graphshell>.
+<https://github.com/merely-made/scenograph>.

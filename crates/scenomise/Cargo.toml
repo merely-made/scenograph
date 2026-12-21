@@ -18,13 +18,13 @@ djot = ["dep:jotdown"]
 [dependencies]
 sceno.workspace = true
 sceno-backdrops.workspace = true
-scenograph = { version = ">=0.1.0", path = "../scenograph" }
+scenograph.workspace = true
 serde = { version = "1.0.219", features = ["derive"] }
 serde_json = "1.0.140"
 libm = { workspace = true }
 jotdown = { version = "0.10", optional = true }
-backstep = { version = ">=0.2.1", path = "../../backstep", optional = true }
-workbench = { version = ">=0.2.0", path = "../../workbench", optional = true }
+backstep = { workspace = true, optional = true }
+workbench = { workspace = true, optional = true }
 
 [dev-dependencies]
 scenotime.workspace = true

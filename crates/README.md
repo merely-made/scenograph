@@ -1,7 +1,7 @@
-# Cambium scenes
+# Scene crates
 
-The scene lane of Cambium provides authoring definitions, layout compilation,
-projected scenes and scene updates. Domains supply disclosed facts; hosts supply
+These crates provide authoring definitions, layout compilation, projected scenes
+and scene updates. Domains supply disclosed facts; hosts supply
 content measurements, drawing and interaction. The shared grammar describes
 presentation without taking ownership of the source data.
 
@@ -48,25 +48,21 @@ motion roles and normalized placement traces in immutable versions. Those
 portable values remain distinct from live simulation state and execution
 handles. The carrier is `knot-editor/crates/knot-composition/src/retention.rs`.
 
-`sceno` and `scenotime` left for the protocol layer in
-[merely-made/graphshell](https://github.com/merely-made/graphshell) on 2026-11-06
-(cycle breaks D7 to D9); `scenomise` and `scenograph` stay here and take them
-from there. Four crates with separate package versions, recorded in their manifests. The
-three engine crates share the `sceno-` stem with one function morpheme each; `scenograph` is the
-published name for authoring definitions. The engine crates landed under
-`crates/cambium/scenes/` on 2026-09-03 with the Cambium family, and the
-authoring crate followed on 2026-09-09 when a second host forced extraction,
-per the platform boundary plan's P2:
-the widget lane and the scene lane share lifecycle, input, styling and host
-integration, and keep their state models apart. A widget tree is retained
-interaction structure; a scene is a projection of content.
+Each crate has its own package version, recorded in its manifest. The
+contracts came from Graphshell and the compiler and authoring model from
+Cambium on 2026-12-21. Cambium supplies controls and hosts for these scenes.
+The two keep their state models apart: a widget tree is retained interaction
+structure; a scene is a projection of content.
 
 | Crate | Contents |
 | --- | --- |
-| [sceno](https://github.com/merely-made/graphshell/tree/main/crates/sceno) (Graphshell repository) | Core contracts. `Frame` / `FrameKind` / `SceneFrame`, `SourceRef` / `SourceIx`, `Space` / `SpaceId`, `InstanceId`, `Backdrop`, `Footprint`, `Representation`, `ProjectedItem`, `RoutedRelation`, `Region`, `Fold` (with `StandIn`, `FoldRule`, `FoldBoundary` and the derived `FoldEffect`), `Scene`, plus the persisted `Score` / `ScoreItem` / `Arrangement` / `Placement` / `SCORE_VERSION` vocabulary and the geometry types `Vec2`, `Size2`, `Rect`, `Transform2`. |
+| [sceno](sceno/) | Core contracts. `Frame` / `FrameKind` / `SceneFrame`, `SourceRef` / `SourceIx`, `Space` / `SpaceId`, `InstanceId`, `Backdrop`, `Footprint`, `Representation`, `ProjectedItem`, `RoutedRelation`, `Region`, `Fold` (with `StandIn`, `FoldRule`, `FoldBoundary` and the derived `FoldEffect`), `Scene`, plus the persisted `Score` / `ScoreItem` / `Arrangement` / `Placement` / `SCORE_VERSION` vocabulary and the geometry types `Vec2`, `Size2`, `Rect`, `Transform2`. |
 | [scenomise](scenomise/) | Layout compilation and choreography. `ProjectionCompiler` converts supported Scenograph definitions and disclosed datasets into scores and scenes. `solve(&Score) -> Scene` realizes a supplied score; `relax(&mut Scene, &Relaxation)` adds repulsion, springs and arrangement pull without a physics engine dependency, including static collision against collidable backdrops. |
-| [scenotime](https://github.com/merely-made/graphshell/tree/main/crates/scenotime) (Graphshell repository) | Runtime. `SceneSnapshot` / `SceneTables` with tombstoned slots, `SceneEpoch` / `Revision` / `BackdropId` / `RelationId` / `RegionId` / `FoldId`, `SceneDiff` / `SceneOp` / `apply_diff` returning `ApplyOutcome`, `TransitionSpec` / `TransitionSchedule` with pure host-time sampling, `SceneTrace` (a base snapshot and labelled steps, each an optional diff plus an opaque host annotation, chain-checked and replayed with `snapshot_at`; no cursor, which is host policy), and `pick(world) -> Option<InstanceId>`. |
+| [scenotime](scenotime/) | Runtime. `SceneSnapshot` / `SceneTables` with tombstoned slots, `SceneEpoch` / `Revision` / `BackdropId` / `RelationId` / `RegionId` / `FoldId`, `SceneDiff` / `SceneOp` / `apply_diff` returning `ApplyOutcome`, `TransitionSpec` / `TransitionSchedule` with pure host-time sampling, `SceneTrace` (a base snapshot and labelled steps, each an optional diff plus an opaque host annotation, chain-checked and replayed with `snapshot_at`; no cursor, which is host policy), and `pick(world) -> Option<InstanceId>`. |
 | [scenograph](scenograph/) | Host-neutral authoring model. Durable projection definitions, local validation, reusable definition binding and variants, deterministic JSON, public source revisions, and opaque runtime witness binding. It owns neither a widget UI, a source authority, a solver, nor a renderer. |
+| [sceno-backdrops](sceno-backdrops/) | Metre, fretboard, terrain and templated-sequence scenes compiled from disclosed data. |
+| [curation](curation/) | View-local subgraph specifications and versioned fold records. |
+| [scenery](scenery/), [sceneshifter](sceneshifter/) | Names held for the shared view and its optional Seiche motion adapter. No API yet. |
 
 ## Vocabulary
 
@@ -123,7 +119,7 @@ item's `hit` shape when present and its footprint otherwise.
 
 ## Portable backdrop recipes
 
-`sceno-backdrops` (merely-made/graphshell) compiles three version-1 `SceneInput` recipes into a
+`sceno-backdrops` compiles three version-1 `SceneInput` recipes into a
 `BackdropScene`: metre grid, fretboard, and terrain with coverage. The whole
 bundle carries geometry, labels, relation explanations, source references,
 revision, diagnostics and unplaced readings. Export the bundle when passing
@@ -185,7 +181,7 @@ The CPU receipt exercises the actual shared painter with Vello, including
 selection pixel changes and an unmeasured-area sample. Reproduce it with:
 
 ```sh
-cargo test -p sceno-backdrops --test backdrop_scenes   # in merely-made/graphshell
+cargo test -p sceno-backdrops --test backdrop_scenes
 cargo test -p pictograph --no-default-features --features canvas --lib backdrop_surface
 cargo test -p cambium --lib backdrop_scene
 cargo run -p pictograph --no-default-features --features backdrop-cpu \
@@ -268,14 +264,11 @@ evaluation. The consuming protocol owns the intent triple, and the host owns
 the clock. Incremental signal evaluation and renderer realization are later
 work.
 
-See the scene contract note (`graphshell/design_docs/scenograph_docs/technical_architecture/2026-07-22_scene_contract_note.md`)
-and the epoch/diff note (`graphshell/design_docs/scenograph_docs/technical_architecture/2026-07-22_scenotime_epoch_diff_note.md`).
+See the [scene contract note](../design_docs/scenograph_docs/technical_architecture/2026-07-22_scene_contract_note.md)
+and the [epoch/diff note](../design_docs/scenograph_docs/technical_architecture/2026-07-22_scenotime_epoch_diff_note.md).
 
 ## License
 
 Licensed under the Mozilla Public License, Version 2.0
-([LICENSE](../../../LICENSE)), as the rest of this workspace is. The
-dual Apache/MIT notice this file carried until 2026-09-03 was the standalone
-`scenograph` repository's and was already stale: mere has no `LICENSE-APACHE`
-or `LICENSE-MIT`, and every source file in these three crates carries an
-`SPDX-License-Identifier: MPL-2.0` header.
+([LICENSE](../LICENSE)). [Source notices](../SOURCE-NOTICES.md) lists the
+files each notice covers.

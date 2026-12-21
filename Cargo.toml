@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/curation",
+    "crates/sceno",
+    "crates/sceno-backdrops",
+    "crates/scenery",
+    "crates/sceneshifter",
+    "crates/scenograph",
+    "crates/scenomise",
+    "crates/scenotime",
+]
+
+[workspace.package]
+rust-version = "1.97.1"
+edition = "2024"
+license = "MPL-2.0"
+repository = "https://github.com/merely-made/scenograph"
+authors = ["Mark AB (markik)"]
+
+[workspace.dependencies]
+curation = { version = ">=0.1.0", path = "crates/curation" }
+sceno = { version = ">=0.1.0", path = "crates/sceno" }
+sceno-backdrops = { version = ">=0.1.0", path = "crates/sceno-backdrops" }
+scenograph = { version = ">=0.1.0", path = "crates/scenograph" }
+scenotime = { version = ">=0.1.0", path = "crates/scenotime" }
+
+backstep = { version = ">=0.2.1", git = "https://github.com/merely-made/cambium.git", branch = "main" }
+workbench = { version = ">=0.2.0", git = "https://github.com/merely-made/cambium.git", branch = "main" }
+script-didge = { version = ">=0.0.1", git = "https://github.com/merely-made/inker.git", branch = "main" }
+script-engine-api = { version = ">=0.1.0", git = "https://github.com/merely-made/genet.git", branch = "main" }
+libm = { version = "0.2", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+all = "warn"
+missing_errors_doc = "warn"
+missing_panics_doc = "warn"
+missing_safety_doc = "warn"
+undocumented_unsafe_blocks = "warn"
+too_many_lines = "warn"
+
+[patch.crates-io]
+document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }

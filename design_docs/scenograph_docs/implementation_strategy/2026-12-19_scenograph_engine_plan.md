@@ -1,8 +1,9 @@
 # Scenograph as a layout and presentation engine
 
-**Status: plan, 2026-12-21.** D1 to D4 settle what the engine does and D5 to D7 how the crates move. The
-repository split and the shared view runtime are proposed, not landed.
-This is the cross-repository record until Scenograph has its own home.
+**Status: in progress, 2026-12-21.** The eight crates and these documents have
+moved to this repository; consumers are being switched to it. D1 to D4 settle
+what the engine does, D5 to D8 how it moved. The shared view runtime is
+proposed, not landed.
 
 Give a host a placed scene and it should be able to display it, move through
 it and pick what is under the pointer without constructing a graph. Give it
@@ -21,12 +22,12 @@ about scene layout. A host can put either one inside the other.
   Asked on 2026-12-21 whether curation moves with the family, given
   cambium-split D2: “yes.”
 
-  Links: area The stack · amends cambium-split D2, cambium-split D3 · summary Scenograph owns scene layout and presentation independently of Graphshell and Cambium
+  Links: area The stack · amends graphshell:cambium-split D2, graphshell:cambium-split D3 · summary Scenograph owns scene layout and presentation independently of Graphshell and Cambium
 
 - **D2. Content (Mark, 2026-12-19).** New.
   “Host-supplied content (Recommended). Scenograph paints standard marks and places content slots. A host supplies Genet for document-backed content.”
 
-  Links: area The stack · draws on scenograph-engine D1, primitive-representations D19, hosting-relay D1 · summary Hosts fill scene slots and supply Genet for document content
+  Links: area The stack · draws on scenograph-engine D1, graphshell:primitive-representations D19, graphshell:hosting-relay D1 · summary Hosts fill scene slots and supply Genet for document content
 
 - **D3. Motion (Mark, 2026-12-19).** New.
   “Optional Scenograph adapter (Recommended). Bind instances, holds and motion to Seiche once; Graphshell supplies graph-specific inputs.”
@@ -45,6 +46,9 @@ about scene layout. A host can put either one inside the other.
   “Filtered from both (Recommended)”. Filter Graphshell and Cambium for the
   crates' current and former paths and join the two histories in the new
   repository. History before 2026-11-11 stays in Mere and is cited by path.
+  Asked how to treat the scene history both repositories hold: “Each commit
+  once (Recommended)”. `scenograph` and `scenomise` come from Cambium and the
+  other six crates from Graphshell.
 
   Links: area The stack · draws on scenograph-engine D1 · summary scenograph.git carries filtered history from Graphshell and Cambium, not Mere
 
@@ -60,6 +64,12 @@ about scene layout. A host can put either one inside the other.
   The six crates plus `scenery` and `sceneshifter` move together.
 
   Links: area The stack · draws on scenograph-engine D1, scenograph-engine D4 · summary Eight crates move to scenograph.git in the first cut
+
+- **D8. Documents (Mark, 2026-12-21).** New.
+  “Move all four, with history (Recommended)”. The engine plan, the
+  occurrence pins plan and the two July contract notes move with the crates.
+
+  Links: area The stack · draws on scenograph-engine D1 · summary The Scenograph documents live in scenograph.git and other repositories cite them by path
 
 Pin scope and precedence, first recorded here as D4 and D5 on 2026-12-19,
 moved to the [occurrence pins plan](2026-12-21_occurrence_pins_plan.md) on
@@ -89,7 +99,7 @@ remote snapshot + accepted diffs ───────────────�
 | Scenograph, from Graphshell `crates/` | `sceno`: spaces, footprints, scores and scenes. `scenotime`: epochs, diffs, picking, transitions and traces. `sceno-backdrops`: disclosed geometry. `curation`: subgraph specifications and fold records, not query execution. |
 | Scenograph, from `cambium/crates/cambium/scenes/` | `scenograph`: definitions, readings, classes, marks, rule resolution and draft transformations. `scenomise`: validation, compilation, solver registry, arrangements, relation routing, facets and refresh. |
 | Scenograph, shared view (`scenery`, with `sceneshifter` for motion) | Camera math, fitting, culling, representation choice, label placement, relation attachments, standard mark paint, spatial navigation, selection and drag geometry. Optional Seiche binding. The engine owns the visible result of these choices for a frame. |
-| Graphshell | Incipit graph identity and workbench arrangements; Cartography's graph walks, signals, graph-specific styling and mappings; Mere-view, other application views and the planned [pane workspace](../../graphshell_docs/implementation_strategy/2026-12-19_pane_workspace_plan.md) that binds sources, recipes and tools. Chirograph offers and intents, client, endpoint, carrier, session, grants and resource resolution. |
+| Graphshell | Incipit graph identity and workbench arrangements; Cartography's graph walks, signals, graph-specific styling and mappings; Mere-view, other application views and the planned pane workspace (`graphshell/design_docs/graphshell_docs/implementation_strategy/2026-12-19_pane_workspace_plan.md`) that binds sources, recipes and tools. Chirograph offers and intents, client, endpoint, carrier, session, grants and resource resolution. |
 | Cambium | Swatch, table and editor controls, focus traversal, accessibility publication, clipboard, history, panels, Rootstock producers, platform event delivery and surface lifetime. A table's reading and row placement are scene work; its sortable header is a control. |
 | Turnstone | Which graph, recipe and panes to show, browser commands, link navigation, which selection links to enable, saved view choices and browser session restoration. Graphshell supplies the reusable coordination and rebinding machinery. |
 | Genet and Netrender | Genet computes CSS boxes, line breaks and fragments within its allocation. Netrender draws and composites. The embedding host supplies the device, queue, surfaces, clocks and redraw scheduling. |
@@ -104,7 +114,7 @@ arrangement IDs, snapshots and typed WIT conversions. Change the source of
 each package once per consumer graph. Two copies with equal names and
 versions still produce different Rust types.
 
-Split [Cartography](../../../host/crates/canvas/cartography/src/canvas.rs)
+Split Cartography (`graphshell/host/crates/canvas/cartography/src/canvas.rs`)
 by inputs, not by file name:
 
 | Existing code | Move to the engine | Keep with the caller |
@@ -118,7 +128,7 @@ by inputs, not by file name:
 In Cambium, split the optional `scenomise::authoring` reducer from its
 `Workbench` and `backstep::History`. Keep rule drafts and validation in
 Scenograph; let Cambium wrap them with the undo and save workflow now in
-`scenograph::presentation::editor`. The [editor plan](../../graphshell_docs/implementation_strategy/2026-10-28_scenograph_editor_plan.md)
+`scenograph::presentation::editor`. The editor plan (`graphshell/design_docs/graphshell_docs/implementation_strategy/2026-10-28_scenograph_editor_plan.md`)
 still governs editing. An editor gesture must remain one undoable edit.
 The optional `script-engine-api` interface is a value evaluator, distinct
 from embedding Genet documents. Check the `script-didge` test edge too;
@@ -133,7 +143,7 @@ host can bind a compiled local projection, or present an accepted remote
 snapshot directly. A remote viewer must not need the producer's dataset
 or run a second layout to recover its positions.
 
-Keep the [client's existing transaction](../../../crates/graphshell-client/src/lib.rs):
+Keep the client's existing transaction (`graphshell/crates/graphshell-client/src/lib.rs`):
 `ClientState::apply_snapshot` and `apply_diff` admit the scene, its
 presentation and resource changes together. The view sees the committed
 result. It must not apply the raw scene half ahead of the session.
@@ -221,10 +231,10 @@ slot and the host gives Genet its local constraints. Both routes return a
 surface or paint, semantic children and invalidation, on the same device.
 Scene `Frame::Flow` constrains arrangement width; it does not make a line
 breaker. Narrative authoring remains Knot's under
-[primitive representations D19](../../graphshell_docs/implementation_strategy/2026-11-14_primitive_representations_plan.md).
+primitive representations D19 (`graphshell/design_docs/graphshell_docs/implementation_strategy/2026-11-14_primitive_representations_plan.md`).
 
-For a remote mount, follow the [hosting contract](../../graphshell_docs/technical_architecture/2026-12-06_hosting_contract.md)
-and [relay plan](../../graphshell_docs/implementation_strategy/2026-12-06_hosting_relay_plan.md).
+For a remote mount, follow the hosting contract (`graphshell/design_docs/graphshell_docs/technical_architecture/2026-12-06_hosting_contract.md`)
+and relay plan (`graphshell/design_docs/graphshell_docs/implementation_strategy/2026-12-06_hosting_relay_plan.md`).
 An instance selects a presentation binding. The host resolves the source's
 live reference in the admitted session. A slot carries local geometry and
 an opaque content key, never a route grant. Losing access retires that
@@ -240,7 +250,7 @@ These describe the completed boundary, not a build order.
 | Independent packages | Contract-only, headless layout and interactive view builds work independently. A host without a graph or document engine draws and picks a disclosed scene. Contract consumers resolve one identity per moved crate and pull in neither host. Native and wasm consumers read old fixtures and reject incompatible versions. |
 | One presentation path | Turnstone Map, remote boards, Mere-view and Cambium swatches use the same view geometry. Two occurrences of one source can have different marks, non-square sizes, focus, holds and hit targets. Reordering them, deleting one, then receiving its old click or measurement never targets the survivor. |
 | Nested content | Both embedding directions work, including a scene inside a document slot on another scene. Check assigned versus measured reflow, pan versus page zoom, clipping, capture loss, keyboard traversal, stale callbacks and denied mounts. A denied child cannot draw stale pixels or receive input. |
-| Motion and depth | Seiche on and off preserve identity, saved targets and authored coordinates. Check pin, release, pause, restore and stale samples. The [depth plan](../../graphshell_docs/implementation_strategy/2026-12-16_scene_depth_plan.md) keeps view lift separate from elevation. Flat and spatial picks agree with visible geometry, including tilted billboards and terrain occlusion. |
+| Motion and depth | Seiche on and off preserve identity, saved targets and authored coordinates. Check pin, release, pause, restore and stale samples. The depth plan (`graphshell/design_docs/graphshell_docs/implementation_strategy/2026-12-16_scene_depth_plan.md`) keeps view lift separate from elevation. Flat and spatial picks agree with visible geometry, including tilted billboards and terrain occlusion. |
 | Host parity | The portable application and its native and web hosts retain saved views, edits, projection offers and input behavior. Compare actual painted bounds, picks and accessibility bounds at multiple scales. A deliberately stale or shifted target must fail the check. |
 
 ## Consumer inventory
@@ -477,21 +487,21 @@ them.
 already separates a source from its instances.
 `cambium/crates/cambium/scenes/scenomise/src/projection.rs` retains
 occurrence maps but `projection/compilation.rs` starts items with one
-reference card size. [Canvas strategy](../../../host/crates/canvas/cartography/src/canvas/strategy.rs)
+reference card size. Canvas strategy (`graphshell/host/crates/canvas/cartography/src/canvas/strategy.rs`)
 supplies square node extents and keeps the first representation per node.
-[Mark rebinding](../../../host/crates/canvas/cartography/src/canvas/projection_marks.rs)
+Mark rebinding (`graphshell/host/crates/canvas/cartography/src/canvas/projection_marks.rs`)
 also collapses occurrences. Preserve the maps through presentation rather
 than inventing another source identity.
 
-**2026-12-19.** The [frame loop](../../../host/crates/canvas/cartography/src/canvas/frame/render_loop.rs)
+**2026-12-19.** The frame loop (`graphshell/host/crates/canvas/cartography/src/canvas/frame/render_loop.rs`)
 places node bodies before running a retained Livery/Buckram document.
-[`LivePane`](../../../host/crates/canvas/cartography/src/canvas/frame/gnode.rs)
+`LivePane` (`graphshell/host/crates/canvas/cartography/src/canvas/frame/gnode.rs`)
 currently changes framing. It does not establish a live mount.
-[PhysicsBoard](../../../host/crates/canvas/cartography/src/canvas/physics_board.rs)
+PhysicsBoard (`graphshell/host/crates/canvas/cartography/src/canvas/physics_board.rs`)
 already operates on items outside a graph but mixes body mapping with
 permission checks. Extracting the whole type would import host policy.
 
-**2026-12-19.** The [previous split](../../archive_docs/2026-12-14/2026-12-13_cambium_split_plan.md)
+**2026-12-19.** The previous split (`graphshell/design_docs/archive_docs/2026-12-14/2026-12-13_cambium_split_plan.md`)
 distinguishes Graphshell's contract and host roots. Both need checking,
 as do Cambium, Turnstone and its separate web root. That set is not a
 family-wide migration inventory. Check independent guests, source patches,

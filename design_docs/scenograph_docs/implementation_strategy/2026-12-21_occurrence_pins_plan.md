@@ -63,8 +63,8 @@ The repository move alone changes no format. Adding occurrence pins is a
 distinct format change. Version it so an older reader cannot ignore the
 selector and accidentally pin every appearance. Read old scores through
 their existing migration. Carry the same placement record through saved
-view state, [citations](../../graphshell_docs/technical_architecture/2026-08-16_shelfmark_format_note.md),
-scene reports and the [typed WIT boundary](../../../crates/graphshell-endpoint/wit/world.wit).
+view state, citations (`graphshell/design_docs/graphshell_docs/technical_architecture/2026-08-16_shelfmark_format_note.md`),
+scene reports and the typed WIT boundary (`graphshell/crates/graphshell-endpoint/wit/world.wit`).
 Negotiate or refuse an unsupported representation. Use a complete snapshot
 when a changed hold report cannot be represented by a diff.
 
@@ -80,7 +80,7 @@ when a changed hold report cannot be represented by a diff.
 source; `Score::hold_for` takes the first match.
 `cambium/crates/cambium/scenes/scenomise/src/solve/tests.rs` deliberately
 pins both instances in `pinned_instances_finds_every_instance_of_a_pinned_source`.
-The [WIT conversion](../../../crates/graphshell-endpoint/src/values/scene.rs)
+The WIT conversion (`graphshell/crates/graphshell-endpoint/src/values/scene.rs`)
 knows source, point and role only. [Scenotime's delta builder](../../../crates/scenotime/src/delta.rs)
 declines a diff when either hold report changes.
 

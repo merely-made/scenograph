@@ -19,7 +19,7 @@ again to `host/crates/cambium/scenes` under the Cambium umbrella, with the gener
 Scenomise in `cambium/crates/cambium/scenes`. The proof sequence and findings live in
 projection_proofs_plan (`mere/design_docs/archive_docs/2026-10-06_completed_plans/2026-07-21_projection_proofs_plan.md`);
 the direction record is the
-[prior-art brief](../../graphshell_docs/research/2026-07-21_projection_engine_prior_art_brief.md).
+prior-art brief (`graphshell/design_docs/graphshell_docs/research/2026-07-21_projection_engine_prior_art_brief.md`).
 
 ## What landed
 
