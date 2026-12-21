@@ -590,8 +590,14 @@ resolved, and no lock was read.
 - `script-didge`, a test dependency of `scenograph`, reaches Inker, whose
   `document-session-api` must come from Genet. The workspace root carries that
   one registry patch, as Cambium's does.
-- `curation` has never been published to crates.io, and `scenograph` now
-  depends on it. A new `scenograph` release needs `curation` released first.
+- Two `graphshell-client` tests read three fixtures out of `scenotime`'s
+  folder by relative path. The lock rehearsal could not see that; Graphshell's
+  retirement failed to compile on it. Graphshell now holds the files the
+  tests need, and the two that only it reads left this repository.
+- `curation` is not on crates.io under that name, and `scenograph` now
+  depends on it, so a new `scenograph` release needs it released first. The
+  same code is there as `mere-curation` 0.1.1, published from Mere
+  (`crates/forme/curation` at `e192c1ea8`): the two differ only in comments.
 
 ## Progress
 
