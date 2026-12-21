@@ -97,7 +97,7 @@ remote snapshot + accepted diffs ───────────────�
 | Target home | What belongs there |
 | --- | --- |
 | Scenograph, from Graphshell `crates/` | `sceno`: spaces, footprints, scores and scenes. `scenotime`: epochs, diffs, picking, transitions and traces. `sceno-backdrops`: disclosed geometry. `curation`: subgraph specifications and fold records, not query execution. |
-| Scenograph, from `cambium/crates/cambium/scenes/` | `scenograph`: definitions, readings, classes, marks, rule resolution and draft transformations. `scenomise`: validation, compilation, solver registry, arrangements, relation routing, facets and refresh. |
+| Scenograph, from Cambium | `scenograph`: definitions, readings, classes, marks, rule resolution and draft transformations. `scenomise`: validation, compilation, solver registry, arrangements, relation routing, facets and refresh. |
 | Scenograph, shared view (`scenery`, with `sceneshifter` for motion) | Camera math, fitting, culling, representation choice, label placement, relation attachments, standard mark paint, spatial navigation, selection and drag geometry. Optional Seiche binding. The engine owns the visible result of these choices for a frame. |
 | Graphshell | Incipit graph identity and workbench arrangements; Cartography's graph walks, signals, graph-specific styling and mappings; Mere-view, other application views and the planned pane workspace (`graphshell/design_docs/graphshell_docs/implementation_strategy/2026-12-19_pane_workspace_plan.md`) that binds sources, recipes and tools. Chirograph offers and intents, client, endpoint, carrier, session, grants and resource resolution. |
 | Cambium | Swatch, table and editor controls, focus traversal, accessibility publication, clipboard, history, panels, Rootstock producers, platform event delivery and surface lifetime. A table's reading and row placement are scene work; its sortable header is a control. |
@@ -485,7 +485,7 @@ them.
 
 **2026-12-19.** The [scene contract](../../../crates/sceno/src/scene.rs)
 already separates a source from its instances.
-`cambium/crates/cambium/scenes/scenomise/src/projection.rs` retains
+`crates/scenomise/src/projection.rs` retains
 occurrence maps but `projection/compilation.rs` starts items with one
 reference card size. Canvas strategy (`graphshell/host/crates/canvas/cartography/src/canvas/strategy.rs`)
 supplies square node extents and keeps the first representation per node.
@@ -569,6 +569,29 @@ through Cambium or `graphshell-endpoint` include Woodshed's three ports,
 Isocosm's Eponym, Isomere and Isometer, Knot's `knot-document` and
 Cleromancy's authority guest. Feature activation on those paths was not
 resolved, and no lock was read.
+
+**2026-12-21.** What the split's rehearsal showed
+([receipts](../../archive_docs/receipts/2026-12-19_scenograph_engine_plan_receipts.md)):
+
+- The declared consumers and the transitive ones make 39 independent roots.
+  Seven that name none of the crates still held two copies of them while the
+  consumers were switched and the donors were not: Cleromancy's authority
+  guest, Distillery's remote fixture, Eponym, Signalman Desktop, Retinue's
+  `station-custody`, Hocket and Ringdown. They needed the overlap patch as
+  much as the declared roots did.
+- Retinue removed its direct rows from `apps/signalman-desktop` on
+  2026-12-20, before the cut. The table above predates that.
+- `scenograph` and `scenomise` were already held in both donors' histories:
+  135 commits in common.
+- Cambium's own build takes `scenomise/authoring`, which takes `backstep` and
+  `workbench` from Cambium by Git. Its root patches those two to the local
+  members so that a build holds one copy. The patch leaves with the reducer
+  split.
+- `script-didge`, a test dependency of `scenograph`, reaches Inker, whose
+  `document-session-api` must come from Genet. The workspace root carries that
+  one registry patch, as Cambium's does.
+- `curation` has never been published to crates.io, and `scenograph` now
+  depends on it. A new `scenograph` release needs `curation` released first.
 
 ## Progress
 

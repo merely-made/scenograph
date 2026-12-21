@@ -78,7 +78,7 @@ when a changed hold report cannot be represented by a diff.
 
 **2026-12-19.** [Score v6](../../../crates/sceno/src/score.rs) keys holds by
 source; `Score::hold_for` takes the first match.
-`cambium/crates/cambium/scenes/scenomise/src/solve/tests.rs` deliberately
+`crates/scenomise/src/solve/tests.rs` deliberately
 pins both instances in `pinned_instances_finds_every_instance_of_a_pinned_source`.
 The WIT conversion (`graphshell/crates/graphshell-endpoint/src/values/scene.rs`)
 knows source, point and role only. [Scenotime's delta builder](../../../crates/scenotime/src/delta.rs)
