@@ -25,10 +25,6 @@ sceno-backdrops = { version = ">=0.1.1", path = "crates/sceno-backdrops" }
 scenograph = { version = ">=0.1.1", path = "crates/scenograph" }
 scenotime = { version = ">=0.2.0", path = "crates/scenotime" }
 
-backstep = { version = ">=0.2.1", git = "https://github.com/merely-made/cambium.git", branch = "main" }
-workbench = { version = ">=0.2.0", git = "https://github.com/merely-made/cambium.git", branch = "main" }
-# Not on crates.io. Without a version, cargo leaves it out of the published manifest.
-script-didge = { git = "https://github.com/merely-made/inker.git", branch = "main" }
 script-engine-api = { version = ">=0.1.0", git = "https://github.com/merely-made/genet.git", branch = "main" }
 libm = { version = "0.2", default-features = false }
 serde = { version = "1", features = ["derive"] }
@@ -44,6 +40,3 @@ missing_panics_doc = "warn"
 missing_safety_doc = "warn"
 undocumented_unsafe_blocks = "warn"
 too_many_lines = "warn"
-
-[patch.crates-io]
-document-session-api = { git = "https://github.com/merely-made/genet.git", branch = "main" }

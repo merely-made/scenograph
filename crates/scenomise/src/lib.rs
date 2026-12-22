@@ -1,6 +1,4 @@
 pub mod arrangement;
-#[cfg(feature = "authoring")]
-pub mod authoring;
 pub mod catalog;
 pub mod crystal;
 pub mod contexts;

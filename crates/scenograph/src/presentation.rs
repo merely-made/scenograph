@@ -1,8 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 pub mod draft;
-#[cfg(feature = "editor")]
-pub mod editor;
 
 use sceno::Representation;
 use serde::{Deserialize, Serialize};

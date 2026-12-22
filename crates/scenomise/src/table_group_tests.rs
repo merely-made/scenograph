@@ -2,8 +2,6 @@ use std::collections::BTreeMap;
 
 use super::tests::{compiler, definition};
 use super::{TableHit, TableLayout};
-#[cfg(feature = "authoring")]
-use crate::authoring::{EditorAction, ProjectionEditor};
 use crate::projection::{
     CompiledProjection, ProjectionDataset, ProjectionFieldType, ProjectionOccurrence,
     ProjectionValue,
@@ -233,36 +231,4 @@ fn a_heading_is_picked_as_a_heading_and_is_no_row() {
         layout.pick(&compiled, below),
         Some(TableHit::Cell(target)) if target.row == "a"
     ));
-}
-
-#[cfg(feature = "authoring")]
-#[test]
-fn a_filter_and_a_grouping_are_one_undo_step_each_and_reopen_from_the_save() {
-    let definition = definition(FIELDS);
-    let draft: scenograph::ProjectionDraft =
-        serde_json::from_slice(&definition.to_json_bytes().unwrap()).unwrap();
-    let mut editor = ProjectionEditor::new(draft);
-    let keep = vec![Condition::new("shelf", FilterOp::IsNotEmpty, None)];
-    editor.reduce(EditorAction::SetFilter(keep.clone()), 0);
-    editor.reduce(EditorAction::SetGroup(vec![SortKey::ascending("shelf")]), 5);
-    editor.reduce(
-        EditorAction::SetGroup(vec![SortKey::descending("shelf")]),
-        10,
-    );
-    let saved = editor
-        .draft()
-        .to_definition()
-        .unwrap()
-        .to_json_bytes()
-        .unwrap();
-    let reopened: scenograph::ProjectionDefinition = serde_json::from_slice(&saved).unwrap();
-    assert_eq!(reopened.reading.filter, keep);
-    assert_eq!(reopened.reading.group, [SortKey::descending("shelf")]);
-    assert!(editor.undo());
-    assert_eq!(editor.draft().reading.group, [SortKey::ascending("shelf")]);
-    assert!(editor.undo());
-    assert!(editor.draft().reading.group.is_empty());
-    assert!(editor.undo());
-    assert!(editor.draft().reading.filter.is_empty());
-    assert!(!editor.can_undo());
 }

@@ -241,8 +241,7 @@ and saved voicing facts; the host supplies no musical interpretation.
 `scenotime` also uses the `sceno` contracts. `scenograph` adds authoring data over
 `sceno` and curation scope, with an optional script-engine interface.
 `scenomise` consumes both contracts and uses `libm` for deterministic solver
-math. Its optional `authoring` feature adds editing history and a workbench;
-its `djot` feature adds attributed-block transport. The crate manifests record
+math. Its optional `djot` feature adds attributed-block transport. The crate manifests record
 the exact dependencies and feature gates. Compiling a projection takes
 disclosed data and host measurements, with drawing and GPU ownership left to
 the host.

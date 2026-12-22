@@ -1,6 +1,4 @@
 use super::tests::{FIELDS, compiler, dataset, definition};
-#[cfg(feature = "authoring")]
-use crate::authoring::{EditorAction, ProjectionEditor};
 use crate::projection::{CompiledProjection, TABLE_REALIZATION_ID};
 use sceno::InstanceId;
 use scenograph::SortKey;
@@ -92,46 +90,4 @@ fn the_table_realization_is_accepted_for_a_table_only() {
     unknown.appearance.realization = "spreadsheet".into();
     let issues = compiler().compile(&unknown, &data).unwrap_err();
     assert!(issues.iter().any(|i| i.field == "appearance.realization"));
-}
-
-#[cfg(feature = "authoring")]
-fn draft() -> scenograph::ProjectionDraft {
-    let definition = definition(FIELDS);
-    scenograph::ProjectionDraft {
-        version: definition.version,
-        id: definition.id,
-        label: definition.label,
-        source: definition.source,
-        reading: definition.reading,
-        encoding: definition.encoding,
-        arrangement: definition.arrangement,
-        frame: definition.frame,
-        marks: definition.marks,
-        fields: definition.fields,
-        dynamics: definition.dynamics,
-        interaction: definition.interaction,
-        appearance: definition.appearance,
-        provenance: definition.provenance,
-    }
-}
-
-#[cfg(feature = "authoring")]
-#[test]
-fn each_sort_is_one_undo_step_even_inside_the_coalescing_window() {
-    let mut editor = ProjectionEditor::new(draft());
-    editor.reduce(EditorAction::SetSort(vec![SortKey::ascending("score")]), 0);
-    editor.reduce(
-        EditorAction::SetSort(vec![SortKey::descending("score")]),
-        10,
-    );
-    assert_eq!(editor.draft().reading.sort, [SortKey::descending("score")]);
-    assert!(editor.undo());
-    assert_eq!(editor.draft().reading.sort, [SortKey::ascending("score")]);
-    assert!(editor.undo());
-    assert!(editor.draft().reading.sort.is_empty());
-    assert!(!editor.can_undo());
-    assert!(editor.redo());
-    let saved = editor.draft().to_definition().unwrap();
-    let json = String::from_utf8(saved.to_json_bytes().unwrap()).unwrap();
-    assert!(json.contains(r#""sort":[{"field":"score"}]"#), "{json}");
 }

@@ -655,3 +655,9 @@ resolved, and no lock was read.
 - **2026-12-21.** Renamed the `curation` package to `mere-curation` and
   published all eight crates to crates.io from this repository (D9, D10).
   Their pages now link here.
+- **2026-12-22.** Made the cut D6 left for later. Rule drafts are in
+  `scenograph::presentation::draft` and draft edits in `scenomise::draft_edit`,
+  neither behind a feature. Undo, panels and saving moved with their tests to
+  Cambium's `projection-editor`, and the Lua rule test to Inker's
+  `script-didge`. The `authoring` and `editor` features are gone, and no
+  manifest here names Cambium or Inker.

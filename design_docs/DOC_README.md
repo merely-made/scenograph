@@ -10,9 +10,9 @@ This is the canonical index of this repository's active design documents
   consumer of the projection wire takes `sceno` and `scenotime` and nothing else.
 - Keep wire formats, version refusals and saved recipe identifiers stable. A
   format change needs its own plan.
-- `scenomise/authoring` and `scenograph/editor` still take `backstep` and
-  `workbench` from Cambium (`scenograph-engine D6`). Do not add another edge
-  from this repository to Cambium or to Graphshell.
+- This repository takes nothing from Cambium, Inker or Graphshell
+  (`scenograph-engine D6`). Undo, panels and saving over a draft are Cambium's
+  `projection-editor`. Do not add an edge back.
 - `PROJECT_DESCRIPTION.md` does not exist yet.
 
 ## Index of active documents (`scenograph_docs/`)

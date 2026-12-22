@@ -31,9 +31,8 @@ scenomise = { git = "https://github.com/merely-made/scenograph.git", branch = "m
 Take every scene crate in one build from the same source. Two copies with equal
 names and versions are different Rust types.
 
-`scenograph/editor` and `scenomise/authoring` use `backstep` and `workbench`
-from [Cambium](https://github.com/merely-made/cambium). Neither feature is on by
-default, and the crates otherwise build without Cambium.
+Nothing here depends on [Cambium](https://github.com/merely-made/cambium). Its
+`projection-editor` crate wraps the drafts with undo, panels and saving.
 
 ## Local checks
 

@@ -12,7 +12,6 @@ keywords = ["layout", "projection", "scene", "graph"]
 categories = ["visualization", "algorithms"]
 
 [features]
-authoring = ["dep:backstep", "dep:workbench"]
 djot = ["dep:jotdown"]
 
 [dependencies]
@@ -23,8 +22,6 @@ serde = { version = "1.0.219", features = ["derive"] }
 serde_json = "1.0.140"
 libm = { workspace = true }
 jotdown = { version = "0.10", optional = true }
-backstep = { workspace = true, optional = true }
-workbench = { workspace = true, optional = true }
 
 [dev-dependencies]
 scenotime.workspace = true
