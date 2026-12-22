@@ -47,3 +47,88 @@ their sources compared.
 | Graphshell's copies retired | 0 |
 | Overlap patches removed | 0, every moved crate from `scenograph.git` only |
 | Control: donors retired, consumers not switched | 9 of 9 roots tried failed |
+
+The table skipped one state: Graphshell's preparation published, consumers not
+yet switched. That state holds two copies in any consumer that builds the
+Graphshell host. See the live cut below.
+
+## 2026-12-21: the live cut
+
+Times are local (UTC-5).
+
+- 16:42: Graphshell `08ee7f43` prepared the host. Its patches apply only when
+  Graphshell is the root, so an unswitched consumer then compiled `sceno` from
+  both repositories. merelyllc.com deployed twice in that window (runs
+  `50902805433` and `50905005088`) and both failed with E0308 in
+  `mere-cartography`. The switch should have reached the consumers first, or
+  in the same minute. Other consumers were exposed until their own push.
+- 17:09 to 17:15: consumers switched with the overlap. Turnstone `2b2d5872`,
+  merelyllc.com `963d7a8`, Cleromancy `dad2a9f`, Isocosm `55a18ef2`, Woodshed
+  `afc7983a`, Knot `c9e8f01`, Retinue `04cc6ba82e3`, Distillery `c94364d`,
+  Dramatis `cb2f714`.
+- Cambium `6f814a7d` and Graphshell `7a5ecde0` (17:29) retired their copies.
+- Overlap patches removed: Dramatis `fe3ffae`, Retinue `637054d5b61`,
+  Cambium `ac9cf4cc`, Woodshed `df6e0b72`, Turnstone `c451f6b0`, Isocosm
+  `efd761cd`, Distillery `6ac569b`, merelyllc.com `c7ac149`, Cleromancy
+  `9c1d1e5`, Knot `8ce3276`.
+- The first site deploy after the switch (run `50911035532`) succeeded and
+  carried the two changes that had failed to deploy.
+
+Checks on the way, all on O-PC:
+
+| Check | Result |
+| --- | --- |
+| Commit hooks (clippy on all targets, convergence, `house patches`) in every repository | passed |
+| Graphshell contract root, all features | 337 passed |
+| Graphshell host: `incipit`, `mere-cartography`, `mere-view` | 857 passed |
+| Cambium workspace | 1,759 passed, 3 failed |
+| merelyllc.com, all targets | 113 passed |
+| Dramatis workspace | 952 passed, 1 doctest failed |
+
+The four failures also fail on the commits before the move (Cambium
+`3781ce80`, Dramatis `2873f22`): two in `pelt-core`'s `workspace_retirement`,
+one in `tabard-workshop`'s `release_host_acceptance`, and a `gaz` doctest that
+needs the `jscontact` feature.
+
+## 2026-12-21: published state
+
+- Fresh online locks: each repository's published `main` checked out, no
+  lock, `cargo generate-lockfile` against GitHub and crates.io. 39 of 39
+  roots resolved. 177 lock entries for the moved crates, all from
+  `scenograph.git` at `f9616ae6`; no name and version came from two sources
+  in any lock.
+- A fresh clone of this repository at `f9616ae6`, against the retired
+  Cambium: `cargo test --workspace --all-features`, 553 passed, 0 failed.
+- `cargo check` for wasm passed: Cambium with `cambium-web`, Turnstone's
+  Graphshell companion, Redshank's and Woodshed's web apps, merelyllc.com's
+  `repo-graph` (`wasm32-unknown-unknown`), and Graphshell's block and viewer
+  guests (`wasm32-wasip2`).
+- Not run: headed or visual checks of the consumers, and Linux, macOS or
+  Android builds.
+
+### Consumers' own tests
+
+Run on O-PC (Windows) after the switch. Where a test failed, the same test
+ran at that repository's last commit before the switch with the lock
+recorded for it in `refs/notes/resolved`.
+
+| Repository | After the switch | Before the switch (`commit`) |
+|---|---|---|
+| Distillery | 320 passed | not needed |
+| Retinue `signalman`, `station-route` | 86 passed | not needed |
+| Signalman desktop | 93 passed, 5 failed | the same 5 fail (`e139f2d11a2`) |
+| Knot | 827 passed, 6 failed | the same 6 fail (`0e73b41`) |
+| Woodshed | 1,986 passed, 9 failed | the same 9 fail (`3de50c14`) |
+| Isocosm | 740 passed, 1 failed | not run; `isocosm-views` is unchanged by the switch |
+| Turnstone `graphshell`, `turnstone` | 2,005 passed, 2 failed | 2,005 passed, the same 2 fail (`2c2b7ced`) |
+| Cleromancy | 337 passed | not needed |
+
+- The Isocosm failure (`the_palette_carries_the_stylesheets_colours`) comes
+  from Isocosm `2ea1badf`: it removed the `@tile-kinds` comment inside the
+  stylesheet string that `board_css` replaces with the generated tile
+  colours, so those rules are missing from the app's stylesheet as well.
+- Two Knot failures and Turnstone's `capture_conflict_fixture` compare
+  LF output with a fixture checked out as CRLF.
+- Retinue's workspace does not build as one unit on a desktop
+  (`embassy-time-driver` takes two tick rates), so its scene consumers were
+  tested by package.

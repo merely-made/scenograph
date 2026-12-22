@@ -1,9 +1,9 @@
 # Scenograph as a layout and presentation engine
 
 **Status: in progress, 2026-12-21.** The eight crates and these documents have
-moved to this repository; consumers are being switched to it. D1 to D4 settle
-what the engine does, D5 to D8 how it moved. The shared view runtime is
-proposed, not landed.
+moved to this repository and every consumer takes them from it. D1 to D4
+settle what the engine does, D5 to D8 how it moved. The shared view runtime
+is proposed, not landed.
 
 Give a host a placed scene and it should be able to display it, move through
 it and pick what is under the pointer without constructing a graph. Give it
@@ -590,6 +590,10 @@ resolved, and no lock was read.
 - `script-didge`, a test dependency of `scenograph`, reaches Inker, whose
   `document-session-api` must come from Genet. The workspace root carries that
   one registry patch, as Cambium's does.
+- Preparing a donor's host before its consumers have switched leaves them two
+  copies: a Cargo patch applies only at the root of the build. That broke two
+  merelyllc.com deploys on 2026-12-21. Switch the consumers first, with the
+  overlap patch, and rehearse the state after every push.
 - Two `graphshell-client` tests read three fixtures out of `scenotime`'s
   folder by relative path. The lock rehearsal could not see that; Graphshell's
   retirement failed to compile on it. Graphshell now holds the files the
@@ -611,3 +615,8 @@ resolved, and no lock was read.
 - **2026-12-21.** Published `scenery` 0.0.1 and `sceneshifter` 0.0.1 as
   name-holding crates under `crates/`. Wrote the per-manifest consumer
   inventory into this plan.
+- **2026-12-21.** Moved the eight crates and the four Scenograph documents
+  here with their history (D5 to D8). Switched the nine consumer
+  repositories, retired the copies in Cambium and Graphshell, and removed
+  the temporary patches. Cambium's root keeps one patch, for `backstep` and
+  `workbench`, until the reducer split.
