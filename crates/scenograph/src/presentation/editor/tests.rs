@@ -1,5 +1,7 @@
 use super::*;
-use crate::presentation::{Property, ViewState};
+use crate::presentation::{PrimitiveKind, Property, ViewState};
+
+const RECORD_LIMIT: usize = 1024 * 1024;
 
 fn context(id: &str) -> Context {
     Context {

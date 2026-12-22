@@ -5,6 +5,7 @@ pub mod catalog;
 pub mod crystal;
 pub mod contexts;
 pub mod document;
+pub mod draft_edit;
 pub mod facet;
 mod families;
 pub mod frames;
