@@ -79,3 +79,17 @@ source = "design_docs/scenograph_docs/implementation_strategy/2026-12-19_scenogr
 area = "The stack"
 summary = "The Scenograph documents live in scenograph.git and other repositories cite them by path"
 draws_on = ["scenograph-engine D1"]
+
+[decisions."scenograph-engine D9"]
+title = "Curation's package name (Mark, 2026-12-21)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-19_scenograph_engine_plan.md"
+area = "The stack"
+summary = "The curation package is published as mere-curation and its library stays curation"
+draws_on = ["scenograph-engine D1", "scenograph-engine D7"]
+
+[decisions."scenograph-engine D10"]
+title = "First release (Mark, 2026-12-21)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-19_scenograph_engine_plan.md"
+area = "The stack"
+summary = "The eight crates are released to crates.io from scenograph.git"
+draws_on = ["scenograph-engine D7", "scenograph-engine D9"]

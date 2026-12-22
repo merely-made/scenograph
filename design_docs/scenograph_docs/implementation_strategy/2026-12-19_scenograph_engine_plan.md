@@ -2,8 +2,8 @@
 
 **Status: in progress, 2026-12-21.** The eight crates and these documents have
 moved to this repository and every consumer takes them from it. D1 to D4
-settle what the engine does, D5 to D8 how it moved. The shared view runtime
-is proposed, not landed.
+settle what the engine does, D5 to D8 how it moved, D9 and D10 its first
+release. The shared view runtime is proposed, not landed.
 
 Give a host a placed scene and it should be able to display it, move through
 it and pick what is under the pointer without constructing a graph. Give it
@@ -70,6 +70,24 @@ about scene layout. A host can put either one inside the other.
   occurrence pins plan and the two July contract notes move with the crates.
 
   Links: area The stack · draws on scenograph-engine D1 · summary The Scenograph documents live in scenograph.git and other repositories cite them by path
+
+- **D9. Curation's package name (Mark, 2026-12-21).** New. Asked: “do you want
+  a fresh session to rename the `curation` package to `mere-curation` and
+  publish all eight crates to crates.io at the versions I suggested? A
+  published version can't be deleted.” Answer: “publish”. The package in
+  `crates/curation` is `mere-curation`, continuing the crate already on
+  crates.io. Its library, and the dependency key consumers write, stay
+  `curation`.
+
+  Links: area The stack · draws on scenograph-engine D1, scenograph-engine D7 · summary The curation package is published as mere-curation and its library stays curation
+
+- **D10. First release (Mark, 2026-12-21).** New. The same question and answer
+  as D9. All eight crates go to crates.io from this repository: `scenotime`
+  0.2.0, because `SceneDiff` gained public fields; `sceno`, `sceno-backdrops`,
+  `scenograph` and `scenomise` 0.1.1; `mere-curation` 0.1.2; `scenery` and
+  `sceneshifter` 0.0.2.
+
+  Links: area The stack · draws on scenograph-engine D7, scenograph-engine D9 · summary The eight crates are released to crates.io from scenograph.git
 
 Pin scope and precedence, first recorded here as D4 and D5 on 2026-12-19,
 moved to the [occurrence pins plan](2026-12-21_occurrence_pins_plan.md) on
@@ -603,6 +621,20 @@ resolved, and no lock was read.
   same code is there as `mere-curation` 0.1.1, published from Mere
   (`crates/forme/curation` at `e192c1ea8`): the two differ only in comments.
 
+**2026-12-21.** What the release showed
+([receipts](../../archive_docs/receipts/2026-12-19_scenograph_engine_plan_receipts.md#2026-12-21-release-to-cratesio)):
+
+- `script-didge`, a test dependency of `scenograph`, is not on crates.io. Cargo
+  refuses to package a crate whose dev-dependency has a version it cannot find
+  there, and leaves a dev-dependency without a version out of the published
+  manifest. The workspace row therefore names only the Git source.
+- The published crates build against `backstep` 0.2.1, `workbench` 0.2.0 and
+  `script-engine-api` 0.3.0 from crates.io with every feature on.
+- Renaming a package that another repository's workspace names breaks that
+  repository's fresh locks until it follows. Graphshell's host was the only
+  one. Both commits were tested first, against a local copy of this
+  repository, and pushed one after the other.
+
 ## Progress
 
 - **2026-12-19.** Recorded the engine boundary, host content, optional
@@ -620,3 +652,6 @@ resolved, and no lock was read.
   repositories, retired the copies in Cambium and Graphshell, and removed
   the temporary patches. Cambium's root keeps one patch, for `backstep` and
   `workbench`, until the reducer split.
+- **2026-12-21.** Renamed the `curation` package to `mere-curation` and
+  published all eight crates to crates.io from this repository (D9, D10).
+  Their pages now link here.

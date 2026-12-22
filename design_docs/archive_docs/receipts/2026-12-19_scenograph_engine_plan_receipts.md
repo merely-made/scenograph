@@ -132,3 +132,31 @@ recorded for it in `refs/notes/resolved`.
 - Retinue's workspace does not build as one unit on a desktop
   (`embassy-time-driver` takes two tick rates), so its scene consumers were
   tested by package.
+
+## 2026-12-21: release to crates.io
+
+Published from `418dd70` in this order, each confirmed on crates.io before the
+next: `sceno` 0.1.1, `scenotime` 0.2.0, `sceno-backdrops` 0.1.1,
+`mere-curation` 0.1.2, `scenograph` 0.1.1, `scenomise` 0.1.1, `scenery` 0.0.2,
+`sceneshifter` 0.0.2. Every page's repository link is this repository. Logs are
+in `Code/testing/scenograph/release/` on O-PC.
+
+- `mere-curation` 0.1.1 and `crates/curation`: no difference outside comments
+  and line endings.
+- No manifest in the family requires `scenotime` with a caret or an exact 0.1.
+- Before the push: this workspace with all features, 553 passed, 0 failed.
+  Graphshell's host against the renamed package (`incipit`, `mere-cartography`,
+  `mere-view`), 857 passed, 0 failed, as before.
+- The same three packages with all features: `mere-cartography`'s
+  `fast_forward_on_the_canvas_stops_at_the_budget_and_reports_the_speed`
+  failed once while other builds held the CPU (one frame took 5.4 ms against a
+  bound of 4.9 ms). It passed twice alone and in the default run above.
+  `mere-view` did not run with all features.
+- `cargo publish --workspace --dry-run --all-features` built all eight packages
+  before any was live. With a version on `script-didge` it stopped at
+  `scenograph`.
+- Graphshell `c733f09a` followed `418dd70` in one step.
+- Fresh online locks after both pushes: Graphshell's host, Turnstone, Knot, Woodshed,
+  Cambium and merelyllc.com resolved, with each scene crate from `scenograph.git` only.
+- A scratch project depending only on the eight published crates, with their
+  features on, resolved with no Git source and passed `cargo check`.
