@@ -11,7 +11,7 @@ other.
 | [`sceno`](crates/sceno/) | Scene vocabulary: source references, spaces, footprints, persisted scores, scene instances |
 | [`scenotime`](crates/scenotime/) | Scene runtime: epochs, idempotent diffs, host-clocked transitions, picking, traces |
 | [`sceno-backdrops`](crates/sceno-backdrops/) | Metre, fretboard, terrain and templated-sequence scenes from disclosed data |
-| [`curation`](crates/curation/) | View-local subgraph specifications and versioned fold records |
+| [`mere-curation`](crates/curation/), library `curation` | View-local subgraph specifications and versioned fold records |
 | [`scenograph`](crates/scenograph/) | Authoring model: definitions, readings, classes, marks and presentation rules |
 | [`scenomise`](crates/scenomise/) | Validation, compilation, the solver registry, arrangements and relation routing |
 | [`scenery`](crates/scenery/) | The shared view. Name held, no API yet |

@@ -61,7 +61,7 @@ structure; a scene is a projection of content.
 | [scenotime](scenotime/) | Runtime. `SceneSnapshot` / `SceneTables` with tombstoned slots, `SceneEpoch` / `Revision` / `BackdropId` / `RelationId` / `RegionId` / `FoldId`, `SceneDiff` / `SceneOp` / `apply_diff` returning `ApplyOutcome`, `TransitionSpec` / `TransitionSchedule` with pure host-time sampling, `SceneTrace` (a base snapshot and labelled steps, each an optional diff plus an opaque host annotation, chain-checked and replayed with `snapshot_at`; no cursor, which is host policy), and `pick(world) -> Option<InstanceId>`. |
 | [scenograph](scenograph/) | Host-neutral authoring model. Durable projection definitions, local validation, reusable definition binding and variants, deterministic JSON, public source revisions, and opaque runtime witness binding. It owns neither a widget UI, a source authority, a solver, nor a renderer. |
 | [sceno-backdrops](sceno-backdrops/) | Metre, fretboard, terrain and templated-sequence scenes compiled from disclosed data. |
-| [curation](curation/) | View-local subgraph specifications and versioned fold records. |
+| [mere-curation](curation/), library `curation` | View-local subgraph specifications and versioned fold records. |
 | [scenery](scenery/), [sceneshifter](sceneshifter/) | Names held for the shared view and its optional Seiche motion adapter. No API yet. |
 
 ## Vocabulary

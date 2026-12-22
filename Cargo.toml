@@ -19,15 +19,16 @@ repository = "https://github.com/merely-made/scenograph"
 authors = ["Mark AB (markik)"]
 
 [workspace.dependencies]
-curation = { version = ">=0.1.0", path = "crates/curation" }
-sceno = { version = ">=0.1.0", path = "crates/sceno" }
-sceno-backdrops = { version = ">=0.1.0", path = "crates/sceno-backdrops" }
-scenograph = { version = ">=0.1.0", path = "crates/scenograph" }
-scenotime = { version = ">=0.1.0", path = "crates/scenotime" }
+curation = { package = "mere-curation", version = ">=0.1.2", path = "crates/curation" }
+sceno = { version = ">=0.1.1", path = "crates/sceno" }
+sceno-backdrops = { version = ">=0.1.1", path = "crates/sceno-backdrops" }
+scenograph = { version = ">=0.1.1", path = "crates/scenograph" }
+scenotime = { version = ">=0.2.0", path = "crates/scenotime" }
 
 backstep = { version = ">=0.2.1", git = "https://github.com/merely-made/cambium.git", branch = "main" }
 workbench = { version = ">=0.2.0", git = "https://github.com/merely-made/cambium.git", branch = "main" }
-script-didge = { version = ">=0.0.1", git = "https://github.com/merely-made/inker.git", branch = "main" }
+# Not on crates.io. Without a version, cargo leaves it out of the published manifest.
+script-didge = { git = "https://github.com/merely-made/inker.git", branch = "main" }
 script-engine-api = { version = ">=0.1.0", git = "https://github.com/merely-made/genet.git", branch = "main" }
 libm = { version = "0.2", default-features = false }
 serde = { version = "1", features = ["derive"] }

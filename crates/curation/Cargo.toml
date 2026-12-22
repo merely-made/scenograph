@@ -1,11 +1,17 @@
 [package]
-name = "curation"
-version = "0.1.0"
+name = "mere-curation"
+version = "0.1.2"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+authors.workspace = true
 description = "View-local subgraph specifications and versioned fold records"
+keywords = ["graph", "subgraph", "curation", "fold", "mere"]
+categories = ["data-structures"]
+
+[lib]
+name = "curation"
 
 [dependencies]
 serde.workspace = true
