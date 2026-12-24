@@ -21,6 +21,11 @@ pub mod relationship;
 pub mod seed;
 pub mod sort;
 pub use sort::SortKey;
+pub mod spatial;
+pub use spatial::{
+    CorridorAxes, DisplacementPenalty, FocusSettings, IncrementalPlacementSettings, OccurrenceKey,
+    OccurrenceKeyError, PinScope, ScopedPinBook, ScopedPinError,
+};
 pub mod suggestion;
 pub mod swatch;
 pub mod table;

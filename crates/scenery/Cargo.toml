@@ -11,5 +11,12 @@ readme = "README.md"
 keywords = ["projection", "scene", "graph", "visualization"]
 categories = ["visualization"]
 
+[dependencies]
+libm.workspace = true
+sceno.workspace = true
+scenograph.workspace = true
+scenomise.workspace = true
+scenotime.workspace = true
+
 [lints]
 workspace = true

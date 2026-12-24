@@ -23,6 +23,7 @@ curation = { package = "mere-curation", version = ">=0.1.2", path = "crates/cura
 sceno = { version = ">=0.1.1", path = "crates/sceno" }
 sceno-backdrops = { version = ">=0.1.1", path = "crates/sceno-backdrops" }
 scenograph = { version = ">=0.1.1", path = "crates/scenograph" }
+scenomise = { version = ">=0.1.1", path = "crates/scenomise" }
 scenotime = { version = ">=0.2.0", path = "crates/scenotime" }
 
 script-engine-api = { version = ">=0.1.0", git = "https://github.com/merely-made/genet.git", branch = "main" }

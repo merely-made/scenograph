@@ -197,6 +197,40 @@ impl HostDatasetV1 {
         self.routed(compiler.refresh(previous, definition, &self.dataset)?)
     }
 
+    /// Incrementally refreshes `self` against `previous`, preserving surviving occurrence
+    /// coordinates and placing newly disclosed occurrences near their linked anchors.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`CompileIssue`]s if definition validation, compilation, or relationship routing
+    /// fails.
+    pub fn refresh_incremental(
+        &self,
+        compiler: &ProjectionCompiler,
+        previous: &CompiledProjection,
+        definition: &ProjectionDefinition,
+        placement: &scenograph::IncrementalPlacementSettings,
+        relaxation: &crate::Relaxation,
+    ) -> Result<(HostProjection, crate::IncrementalReport), Vec<CompileIssue>> {
+        let (mut projection, report) = compiler.refresh_incremental(
+            previous,
+            definition,
+            &self.dataset,
+            &self.relationships,
+            placement,
+            relaxation,
+        )?;
+        let relationships =
+            route_relationships(&mut projection, &self.dataset, &self.relationships)?;
+        Ok((
+            HostProjection {
+                projection,
+                relationships,
+            },
+            report,
+        ))
+    }
+
     fn routed(
         &self,
         mut projection: CompiledProjection,

@@ -1,6 +1,8 @@
 # Spatial stability and reversible focus
 
-**Status: plan, 2026-12-24.** D1 to D4 are settled. Nothing is built.
+**Status: landed, 2026-12-24.** D1 to D4 are built and verified across
+`scenograph`, `scenomise`, and `scenery`; consumer caller wiring in
+`graphshell` (`cartography`) follows in that repository.
 
 Growing a scene by adding neighbors or unfolding a group should disturb as
 few existing placements as possible, keeping full rearrangement explicit.
@@ -65,10 +67,10 @@ takes zero dependencies on Graphshell, Cambium, or Inker.
 
 | Crate or caller | Responsibility |
 | --- | --- |
-| `sceno` | Stable qualified `OccurrenceKey` shared with occurrence pins; `Hold` (`Seeded`, `Anchored`, `Pinned`) and `Fold` invariants unchanged on the wire. Zero transient focus fields enter `Score`, `Scene`, or WIT snapshots. |
-| `scenograph` | User-configurable `IncrementalPlacementSettings`, `DisplacementPenalty`, and `FocusSettings` (TOML-serializable where authored, following family data format rules). `AttentionBook<K>` supplies `Forward`, `Retained`, `Suggestion`, and `Ambient` states; `SeedBook<K>` stays dedicated to explicit user seed checkpoints. |
-| `scenomise` | `incremental` placement solvers (`place_neighbors`, `unfold_corridor`) and `relax_incremental` in [relax.rs](../../../crates/scenomise/src/relax.rs), plus incremental reuse across occurrence additions in [projection/compilation.rs](../../../crates/scenomise/src/projection/compilation.rs). Full fresh `solve` and `relax` remain explicit operations. |
-| `scenotime`, `scenery`, `sceneshifter` | View-ephemeral `FocusSession<OccurrenceKey>` state machine, focus slot ring packing, `ReturnMotion` ([return_motion.rs](../../../crates/scenotime/src/return_motion.rs)) exit trajectories (single-tick settle under `reduced_motion`), and optional Seiche transient body target binding. |
+| `sceno` | `Hold` (`Seeded`, `Anchored`, `Pinned`) and `Fold` invariants unchanged on the wire. Zero transient focus fields enter `Score`, `Scene`, or WIT snapshots. |
+| `scenograph` | Stable qualified `OccurrenceKey`, `PinScope`, `ScopedPinBook`, and user-configurable `IncrementalPlacementSettings`, `DisplacementPenalty`, and `FocusSettings` in [spatial.rs](../../../crates/scenograph/src/spatial.rs) (TOML-serializable where authored, following family data format rules). `AttentionBook<K>` supplies `Forward`, `Retained`, `Suggestion`, and `Ambient` states; `SeedBook<K>` stays dedicated to explicit user seed checkpoints. |
+| `scenomise` | `incremental` placement solvers (`place_neighbors`, `unfold_corridor`) in [incremental.rs](../../../crates/scenomise/src/incremental.rs) and `relax_incremental` in [relax.rs](../../../crates/scenomise/src/relax.rs), plus `ProjectionCompiler::refresh_incremental` in [projection.rs](../../../crates/scenomise/src/projection.rs) and `HostDatasetV1::refresh_incremental` in [host_dataset.rs](../../../crates/scenomise/src/host_dataset.rs). Full fresh `solve`, `compile`, and `relax` remain explicit operations. |
+| `scenotime`, `scenery`, `sceneshifter` | View-ephemeral `FocusSession<OccurrenceKey>` state machine, focus slot ring packing, corridor expand and fold undo integration in [focus.rs](../../../crates/scenery/src/focus.rs), `ReturnMotion` ([return_motion.rs](../../../crates/scenotime/src/return_motion.rs)) exit trajectories (single-tick settle under `reduced_motion`), and optional Seiche transient body target binding. |
 | Host caller (`cartography` and peers) | Supplies domain neighborhood candidates (link hops by edge family, structural and content affinity scores from `cartography/src/canvas/strategy/affinity.rs`, and active `FoldRecord` projections), permitted arrangement actions, and explicit pin or fold commands. |
 
 ## Data structures and transformations
@@ -317,8 +319,42 @@ single-tick `reduced_motion` handling, and
 `graphshell/host/crates/canvas/cartography/src/canvas/strategy/affinity.rs`
 already computes structural and content affinity pairs.
 
+**2026-12-24.** During 1,000-item incremental relaxation benchmarking in
+[relax.rs](../../../crates/scenomise/src/relax.rs), uncapped inverse-square
+pair repulsion (`settings.repulsion * touching / (distance * distance)`)
+exhibited a discontinuity between `distance < 1e-4` (`900.0`) and distances
+just above `1e-4` (`~1.5e12`), overflowing `f32` under dense multi-node fan
+insertion. Capping `push` at `settings.repulsion * touching` with
+`libm::hypotf` keeps all 13 pre-existing relaxation tests unchanged while
+eliminating non-finite trajectories. Skipping soft `1.45 * touching` halo
+repulsion between pairs of undisturbed, non-overlapping existing items inside
+`active_horizon` and letting pinched non-pinned, non-anchored `Hold::Seeded`
+neighbors yield locally after 24 passes in
+[relax/geometry.rs](../../../crates/scenomise/src/relax/geometry.rs) kept
+neighbor-insertion displacement to `0.0%` to `3.0%` and 8-member group unfold
+displacement to `0.7%` to `4.3%` with `0` non-linked overlaps on 100-item and
+1,000-item fixtures
+([receipts](../../archive_docs/receipts/2026-12-24_spatial_stability_plan_receipts.md)).
+
 ## Progress
 
 - **2026-12-24.** Recorded scope, seeded displacement penalty, focus-exit
   commit, and folded-neighbor decisions (D1 to D4), architecture,
-  invariants, and done-conditions. No code has changed.
+  invariants, and done-conditions.
+- **2026-12-24.** Landed `OccurrenceKey`, `PinScope`, `ScopedPinBook`,
+  `CorridorAxes`, `DisplacementPenalty`, `IncrementalPlacementSettings`, and
+  `FocusSettings` in `scenograph` ([spatial.rs](../../../crates/scenograph/src/spatial.rs)),
+  leaving `sceno` wire types untouched.
+- **2026-12-24.** Landed `relax_incremental`, `place_neighbors`,
+  `unfold_corridor`, `count_non_linked_overlaps`, `count_edge_crossings`,
+  `ProjectionCompiler::refresh_incremental`, and
+  `HostDatasetV1::refresh_incremental` in `scenomise`
+  ([relax.rs](../../../crates/scenomise/src/relax.rs),
+  [incremental.rs](../../../crates/scenomise/src/incremental.rs)), verified on
+  100-item and 1,000-item deterministic fixtures.
+- **2026-12-24.** Landed `FocusSession<K>`, `FocusExitMotion<K>` over
+  `scenotime::ReturnMotion`, in-focus `expand_fold_in_focus` / `undo_fold`, and
+  scoped occurrence-pin helpers in `scenery`
+  ([focus.rs](../../../crates/scenery/src/focus.rs)), passing all workspace
+  tests, `wasm32-unknown-unknown`, `wasm32-wasip2`, clippy, and convergence
+  gates.

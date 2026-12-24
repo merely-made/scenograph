@@ -1,7 +1,7 @@
 use super::*;
 use sceno::{
-    Backdrop, InstanceId, ProjectedItem, Representation, RoutedRelation, Size2, SourceRef,
-    Transform2,
+    Backdrop, Footprint, InstanceId, ProjectedItem, Representation, RoutedRelation, Size2,
+    SourceRef, Transform2,
 };
 
 fn scene_with(points: &[(f32, f32)]) -> Scene {
@@ -263,5 +263,88 @@ fn related_items_are_drawn_toward_the_rest_length() {
     assert!(
         separation(&scene, 0, 1) < before,
         "a stretched relation should pull in"
+    );
+}
+
+#[test]
+fn incremental_relax_freezes_outside_horizon_keeps_anchored_home_and_retains_seeded_shift() {
+    let points = [(0.0, 0.0), (8.0, 0.0), (45.0, 0.0), (500.0, 0.0), (14.0, 2.0)];
+    let mut scene = scene_with(&points);
+    let penalty = DisplacementPenalty {
+        prior_tether: 4.0,
+        static_deadzone: 1.5,
+        active_horizon: 2.0,
+    };
+    let roles = [(InstanceId(2), Hold::Anchored), (InstanceId(0), Hold::Pinned)];
+    relax_incremental(
+        &mut scene,
+        &Relaxation::default(),
+        &penalty,
+        &roles,
+        &[InstanceId(4)],
+    );
+
+    assert_eq!(
+        scene.items[0].transform.translate,
+        Vec2::new(0.0, 0.0),
+        "pinned item never moves"
+    );
+    assert_eq!(
+        scene.items[2].transform.translate,
+        Vec2::new(45.0, 0.0),
+        "F45: anchored item still ends strictly home"
+    );
+    assert_eq!(
+        scene.items[3].transform.translate,
+        Vec2::new(500.0, 0.0),
+        "seeded item outside active_horizon has 0.0 drift"
+    );
+    assert_ne!(
+        scene.items[1].transform.translate,
+        Vec2::new(8.0, 0.0),
+        "overlapping in-horizon seeded neighbor shifts and retains its displaced position"
+    );
+
+    let mut replay = scene_with(&points);
+    relax_incremental(
+        &mut replay,
+        &Relaxation::default(),
+        &penalty,
+        &roles,
+        &[InstanceId(4)],
+    );
+    assert_eq!(scene, replay, "incremental relaxation replays bit-identically");
+}
+
+#[test]
+fn higher_prior_tether_reduces_seeded_displacement() {
+    let points = [(0.0, 0.0), (18.0, 0.0)];
+    let mut soft = scene_with(&points);
+    let mut stiff = scene_with(&points);
+    let relax_cfg = Relaxation {
+        steps: 30,
+        ..Relaxation::default()
+    };
+    let base = DisplacementPenalty {
+        static_deadzone: 0.0,
+        active_horizon: 4.0,
+        prior_tether: 0.5,
+    };
+    relax_incremental(&mut soft, &relax_cfg, &base, &[], &[InstanceId(0)]);
+    relax_incremental(
+        &mut stiff,
+        &relax_cfg,
+        &DisplacementPenalty {
+            prior_tether: 25.0,
+            ..base
+        },
+        &[],
+        &[InstanceId(0)],
+    );
+    let soft_drift = (soft.items[1].transform.translate.x - 18.0).abs();
+    let stiff_drift = (stiff.items[1].transform.translate.x - 18.0).abs();
+    assert!(
+        stiff_drift < soft_drift,
+        "higher prior_tether should reduce seeded drift ({stiff_drift} vs {soft_drift})"
     );
 }

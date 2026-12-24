@@ -13,3 +13,11 @@ pub(crate) fn sin_cos(x: f32) -> (f32, f32) {
 pub(crate) fn ln(x: f32) -> f32 {
     libm::logf(x)
 }
+
+pub(crate) fn sqrt(x: f32) -> f32 {
+    libm::sqrtf(x)
+}
+
+pub(crate) fn hypot(x: f32, y: f32) -> f32 {
+    libm::hypotf(x, y)
+}

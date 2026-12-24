@@ -230,6 +230,35 @@ impl ProjectionCompiler {
         compile_inner(self, definition, dataset, None, Some(previous), None)
     }
 
+    /// Recompiles `dataset` against `previous`, preserving surviving occurrence coordinates and
+    /// placing newly added occurrences incrementally via [`crate::place_neighbors`].
+    ///
+    /// # Errors
+    ///
+    /// Returns validation, arrangement, or relationship routing [`CompileIssue`]s when the
+    /// definition, dataset, or disclosed relationships are invalid.
+    pub fn refresh_incremental(
+        &self,
+        previous: &CompiledProjection,
+        definition: &ProjectionDefinition,
+        dataset: &ProjectionDataset,
+        relationships: &[DisclosedRelationship],
+        placement: &scenograph::IncrementalPlacementSettings,
+        relaxation: &crate::Relaxation,
+    ) -> Result<(CompiledProjection, crate::IncrementalReport), Vec<CompileIssue>> {
+        relations::preflight(self, definition, relationships, None)?;
+        let mut next = self.refresh(previous, definition, dataset)?;
+        let report = crate::incremental::refresh_compiled_projection(
+            previous,
+            &mut next,
+            dataset,
+            relationships,
+            placement,
+            relaxation,
+        )?;
+        Ok((next, report))
+    }
+
     pub fn compile_with_partition_focus(
         &self,
         definition: &ProjectionDefinition,
