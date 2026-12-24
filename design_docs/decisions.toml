@@ -90,3 +90,31 @@ source = "design_docs/scenograph_docs/implementation_strategy/2026-12-19_scenogr
 area = "The stack"
 summary = "The eight crates are released to crates.io from scenograph.git"
 draws_on = ["scenograph-engine D7", "scenograph-engine D9"]
+
+[decisions."spatial-stability D1"]
+title = "Scope in Scenograph (Mark, 2026-12-24)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
+area = "The stack"
+summary = "Incremental low-displacement placement and view-ephemeral reversible focus are planned together in Scenograph"
+draws_on = ["occurrence-pins D1", "scenograph-engine D1", "scenograph-engine D3", "scenograph-engine D4"]
+
+[decisions."spatial-stability D2"]
+title = "Displacement penalty on seeded items (Mark, 2026-12-24)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
+area = "The stack"
+summary = "Preserve anchored return-home at rest while penalizing displacement of existing seeded items during incremental edits"
+draws_on = ["scenograph-engine D3", "spatial-stability D1"]
+
+[decisions."spatial-stability D3"]
+title = "Focus-exit commit and return collisions (Mark, 2026-12-24)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
+area = "The stack"
+summary = "Focus drags commit unpinned per occurrence outside SeedBook and resolve return collisions incrementally"
+draws_on = ["occurrence-pins D1", "occurrence-pins D2", "spatial-stability D1", "spatial-stability D2"]
+
+[decisions."spatial-stability D4"]
+title = "Folded neighbors during Focus (Mark, 2026-12-24)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
+area = "The stack"
+summary = "Focus pulls an enclosing fold's stand-in as a unit and unfolds in place only on explicit expand"
+draws_on = ["spatial-stability D1", "spatial-stability D2"]
