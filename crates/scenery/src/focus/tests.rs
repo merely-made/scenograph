@@ -115,7 +115,10 @@ fn untouched_enter_pan_and_exit_preserves_score_seeds_folds_and_zero_drift() {
 
     assert_eq!(score, score_before, "Score must remain untouched");
     assert_eq!(seeds, seeds_before, "SeedBook must remain untouched");
-    assert_eq!(scene, scene_before, "base Scene must have 0.0 drift on untouched exit");
+    assert_eq!(
+        scene, scene_before,
+        "base Scene must have 0.0 drift on untouched exit"
+    );
     assert!(outcome.collision_report.is_none());
     assert!(!outcome.motions.is_empty());
 
@@ -256,7 +259,11 @@ fn folded_neighbor_pulls_stand_in_once_and_expands_via_corridor_with_undo() {
         &FocusSettings::default(),
     );
 
-    assert_eq!(session.pulled.len(), 1, "both hidden links deduplicate onto stand-in");
+    assert_eq!(
+        session.pulled.len(),
+        1,
+        "both hidden links deduplicate onto stand-in"
+    );
     assert!(session.pulled.contains_key(&stand_in));
     assert!(!session.pulled.contains_key(&hidden_a));
     assert_eq!(scene.validate_folds(), Ok(()));
@@ -394,7 +401,12 @@ fn focus_encoded_axes_and_occurrence_pin_precedence() {
     assert_eq!(locked_x.y, 88.0);
 
     session2
-        .pin_occurrence(&occ_a, Vec2::new(-90.0, 90.0), PinScope::Occurrence, &mut pins)
+        .pin_occurrence(
+            &occ_a,
+            Vec2::new(-90.0, 90.0),
+            PinScope::Occurrence,
+            &mut pins,
+        )
         .unwrap();
     session2
         .pin_occurrence(&occ_b, Vec2::new(140.0, 140.0), PinScope::Source, &mut pins)

@@ -11,12 +11,21 @@ readme = "README.md"
 keywords = ["projection", "scene", "graph", "visualization"]
 categories = ["visualization"]
 
+[features]
+default = ["focus"]
+# Reversible neighbourhood focus, the only part that needs the solvers.
+focus = ["dep:scenomise"]
+
 [dependencies]
 libm.workspace = true
 sceno.workspace = true
 scenograph.workspace = true
-scenomise.workspace = true
+scenomise = { workspace = true, optional = true }
 scenotime.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
 
 [lints]
 workspace = true

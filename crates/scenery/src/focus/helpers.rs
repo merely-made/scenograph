@@ -127,8 +127,7 @@ pub(super) fn assign_focus_ring<K: Ord + Clone>(
         .fold(12.0_f32, f32::max);
     let ring_step = max_pull_clear * 2.0 + settings.ring_gap;
     let first_radius = root_reach + max_pull_clear + settings.ring_gap;
-    let per_ring =
-        ((core::f32::consts::TAU * first_radius / ring_step.max(8.0)) as usize).max(4);
+    let per_ring = ((core::f32::consts::TAU * first_radius / ring_step.max(8.0)) as usize).max(4);
 
     let mut out = BTreeMap::new();
     let mut outer_reach = first_radius + max_pull_clear;
@@ -204,11 +203,7 @@ pub(super) fn translate_hidden_fold_members(scene: &mut Scene, stand_in: Instanc
     }
 }
 
-pub(super) fn has_committed_collision(
-    scene: &Scene,
-    committed: &[InstanceId],
-    pad: f32,
-) -> bool {
+pub(super) fn has_committed_collision(scene: &Scene, committed: &[InstanceId], pad: f32) -> bool {
     let effect = scene.fold_effect();
     let committed_set: BTreeSet<u32> = committed.iter().map(|id| id.0).collect();
     for &c in committed {

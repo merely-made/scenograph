@@ -1,7 +1,9 @@
 # The shared view: scenery and sceneshifter
 
-**Status: plan, 2026-12-25.** D1 to D8 are settled. Nothing here is built.
-`scenery` holds only `focus`; `sceneshifter` is empty.
+**Status: in progress, 2026-12-25.** D1 to D8 are settled. V1 is built in
+`scenery`. V2 to V8 are not, `sceneshifter` is empty, and no application has
+moved. Evidence is in the
+[receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
 every application, with one computation deciding where an item is painted,
@@ -501,4 +503,10 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
-  this design. No code has changed.
+  this design.
+- **2026-12-25.** Built V1. Four choices were made while writing it.
+  `SceneView::present` returns a stamp and the view answers for the frame, so
+  bounds for a screen reader are read when asked for and cost Map nothing per
+  frame. Links attach to an item's foot once it is raised, as Map's do. A
+  routed link keeps its bends and follows its ends when motion carries them.
+  `InstanceId` in `sceno` gained an order, like the other scene ids.
