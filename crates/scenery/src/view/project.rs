@@ -182,6 +182,7 @@ impl SceneView {
                     ground: item.ground,
                     carried: Vec2::new(item.ground.x - rest.x, item.ground.y - rest.y),
                     item: Some(item),
+                    disc: None,
                 })
             },
             LinkEnd::Fold(id) => {
@@ -191,6 +192,7 @@ impl SceneView {
                     ground: fold.ground,
                     carried: Vec2::ZERO,
                     item: None,
+                    disc: Some((fold.centre, fold.radius)),
                 })
             },
         }

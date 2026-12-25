@@ -1,12 +1,14 @@
 //! Where a relation runs on screen: its ends, parallel lanes, loops back to the same item,
 //! and the distance from a point to it.
 
-use sceno::{InstanceId, LinkStratum, Rect, RoutedRelation, Vec2};
+use sceno::{InstanceId, LinkStratum, Rect, RoutedRelation, Size2, Vec2};
 use scenotime::{FoldId, RelationId};
 use serde::{Deserialize, Serialize};
 
 use crate::camera::Projector;
-use crate::geometry::{Affine2, ItemGeometry, Outline, far_corner, rect_between, rect_contains};
+use crate::geometry::{
+    Affine2, ItemGeometry, Outline, far_corner, length_of, rect_between, rect_contains,
+};
 
 /// What a link is attached to. A folded item's links go to whatever stands in for it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -105,7 +107,7 @@ impl LinkGeometry {
 
 /// The point and unit direction at a share of a path's length.
 pub fn along(points: &[Vec2], share: f32) -> Option<(Vec2, Vec2)> {
-    let length = |pair: &[Vec2]| (pair[1].x - pair[0].x).hypot(pair[1].y - pair[0].y);
+    let length = |pair: &[Vec2]| length_of(pair[1].x - pair[0].x, pair[1].y - pair[0].y);
     let total: f32 = points.windows(2).map(length).sum();
     if !total.is_finite() || total <= f32::EPSILON || !share.is_finite() {
         return None;
@@ -141,7 +143,7 @@ pub fn distance_to_line(at: Vec2, a: Vec2, b: Vec2) -> f32 {
     } else {
         (((at.x - a.x) * dx + (at.y - a.y) * dy) / square).clamp(0.0, 1.0)
     };
-    (at.x - a.x - dx * share).hypot(at.y - a.y - dy * share)
+    length_of(at.x - a.x - dx * share, at.y - a.y - dy * share)
 }
 
 fn line_meets(a: Vec2, b: Vec2, rect: Rect) -> bool {
@@ -166,6 +168,8 @@ pub struct EndPlace<'a> {
     pub carried: Vec2,
     /// The item, when the end is one.
     pub item: Option<&'a ItemGeometry>,
+    /// The disc on screen, when the end is a fold drawn as one: its middle and radius.
+    pub disc: Option<(Vec2, f32)>,
 }
 
 impl EndPlace<'_> {
@@ -177,11 +181,22 @@ impl EndPlace<'_> {
     fn clips(&self, settings: &LinkSettings) -> bool {
         match settings.attach {
             Attach::Middle => false,
-            Attach::Edge => true,
+            Attach::Edge => self.item.is_some() || self.disc.is_some(),
             Attach::PolygonEdge => self
                 .item
                 .is_some_and(|item| matches!(item.body, Outline::Unit { .. } | Outline::Shape(_))),
         }
+    }
+
+    /// The stretch of a screen line that lies under what is drawn at this end.
+    fn line_inside(&self, a: Vec2, b: Vec2) -> Option<(f32, f32)> {
+        if let Some(item) = self.item {
+            return item.line_inside(a, b);
+        }
+        let (middle, radius) = self.disc?;
+        let local = |p: Vec2| Vec2::new(p.x - middle.x, p.y - middle.y);
+        let size = Size2::new(radius * 2.0, radius * 2.0);
+        Outline::Ellipse { size }.line_inside(local(a), local(b))
     }
 }
 
@@ -243,11 +258,8 @@ pub fn place_link(
     let zoom = projector.zoom();
     if settings.attach != Attach::Middle {
         let clip = |end: &EndPlace<'_>, points: &mut Vec<Vec2>| {
-            if let Some(item) = end.item
-                && end.clips(settings)
-                && !end.is_raised(zoom, settings)
-            {
-                clip_start(points, item);
+            if end.clips(settings) && !end.is_raised(zoom, settings) {
+                clip_start(points, end);
             }
         };
         let whole = (points[0], points[points.len() - 1]);
@@ -280,7 +292,7 @@ fn carried_route(mut route: Vec<Vec2>, from: Vec2, to: Vec2) -> Vec<Vec2> {
     }
     let mut walked = vec![0.0_f32];
     for pair in route.windows(2) {
-        let step = (pair[1].x - pair[0].x).hypot(pair[1].y - pair[0].y);
+        let step = length_of(pair[1].x - pair[0].x, pair[1].y - pair[0].y);
         walked.push(walked[walked.len() - 1] + step);
     }
     let total = walked[walked.len() - 1].max(f32::EPSILON);
@@ -298,7 +310,7 @@ fn shift_sideways(points: &mut [Vec2], flipped: bool, by: f32) {
         return;
     };
     let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let length = dx.hypot(dy);
+    let length = length_of(dx, dy);
     if length <= f32::EPSILON {
         return;
     }
@@ -310,10 +322,10 @@ fn shift_sideways(points: &mut [Vec2], flipped: bool, by: f32) {
 }
 
 /// Cuts away the part of a path that lies under the body it starts in.
-fn clip_start(points: &mut Vec<Vec2>, body: &ItemGeometry) {
+fn clip_start(points: &mut Vec<Vec2>, start: &EndPlace<'_>) {
     let left_at = (1..points.len()).rev().find_map(|index| {
         let (a, b) = (points[index - 1], points[index]);
-        let (_, leaves) = body.line_inside(a, b)?;
+        let (_, leaves) = start.line_inside(a, b)?;
         let at = Vec2::new(a.x + (b.x - a.x) * leaves, a.y + (b.y - a.y) * leaves);
         Some((index, at))
     });

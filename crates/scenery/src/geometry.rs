@@ -14,8 +14,8 @@ mod rect;
 pub use affine::Affine2;
 pub use outline::Outline;
 pub use rect::{
-    centre_of, far_corner, grown, rect_between, rect_centred, rect_contains, rect_is_finite,
-    rects_meet,
+    centre_of, far_corner, grown, length_of, rect_between, rect_centred, rect_contains,
+    rect_is_finite, rects_meet,
 };
 
 /// Whether an item lies on the ground plane or stands facing the viewer.
@@ -89,7 +89,7 @@ impl ItemGeometry {
     /// `least_reach` on screen answers within that distance of its centre.
     pub fn hits(&self, at: Vec2, least_reach: f32) -> bool {
         let centre = self.centre();
-        if (at.x - centre.x).hypot(at.y - centre.y) <= least_reach && least_reach > 0.0 {
+        if length_of(at.x - centre.x, at.y - centre.y) <= least_reach && least_reach > 0.0 {
             return true;
         }
         let near = match &self.hit {

@@ -200,3 +200,23 @@ fn a_nested_route_goes_through_its_space() {
     let view = view_of(scene, ViewSettings::default());
     near(view.links()[0].path.points()[1], Vec2::new(200.0, 150.0));
 }
+
+#[test]
+fn a_link_to_a_folded_group_stops_at_its_disc() {
+    let mut scene = SceneBuilder::new();
+    let a = scene.card("a", 0.0, 0.0);
+    let hidden = [scene.card("b", 90.0, 0.0), scene.card("c", 110.0, 0.0)];
+    scene.link(a, hidden[0]);
+    scene.scene.folds.push(sceno::Fold {
+        members: hidden.to_vec(),
+        stand_in: sceno::StandIn::Summary { label: None },
+        rule: None,
+        boundary: None,
+        label: None,
+    });
+    let view = view_of(scene, ViewSettings::default());
+    let radius = view.folds()[0].radius;
+    let points = view.links()[0].path.points();
+    assert_eq!(points[0], Vec2::new(110.0, 100.0));
+    assert!((points[1].x - (200.0 - radius)).abs() < 0.01, "{points:?}");
+}

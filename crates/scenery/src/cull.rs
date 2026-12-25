@@ -17,7 +17,8 @@ pub fn in_view(bounds: Rect, view: Size2, reach: f32) -> bool {
 /// Squared distance of a body's middle from the middle of the view.
 pub fn from_middle(bounds: Rect, view: Size2) -> f32 {
     let centre = centre_of(bounds);
-    (centre.x - view.w * 0.5).powi(2) + (centre.y - view.h * 0.5).powi(2)
+    let (dx, dy) = (centre.x - view.w * 0.5, centre.y - view.h * 0.5);
+    dx * dx + dy * dy
 }
 
 /// Keeps the first `count` items under `order`, in that order, without sorting the rest.

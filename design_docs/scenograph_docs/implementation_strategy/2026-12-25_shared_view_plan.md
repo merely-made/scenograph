@@ -1,7 +1,7 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-25.** D1 to D8 are settled. V1 is built in
-`scenery`. V2 to V8 are not, `sceneshifter` is empty, and no application has
+**Status: in progress, 2026-12-25.** D1 to D8 are settled. V1 to V3 are built
+in `scenery`. V4 to V8 are not, `sceneshifter` is empty, and no application has
 moved. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
@@ -499,6 +499,10 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   fit. A `scenery` camera has one zoom, so the swatch scales positions into
   leaf pixels when it builds its scene, again when the leaf resizes, and turns
   its fractional pan into pixels. The picture stays as it is.
+- **F16. The platform's `hypot` differs between hosts.** The recorded input
+  script gave other numbers as WebAssembly than on Windows. `f32::hypot` comes
+  from each platform's own library. `scenery` now takes a square root in f64,
+  which is exact everywhere, and the script agrees to the last bit.
 
 ## Progress
 
@@ -510,3 +514,12 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   frame. Links attach to an item's foot once it is raised, as Map's do. A
   routed link keeps its bends and follows its ends when motion carries them.
   `InstanceId` in `sceno` gained an order, like the other scene ids.
+- **2026-12-25.** Built V2 and V3. A frame is a list of layers, and an item
+  rises above hosted content only where it overlaps it, so a scene of separate
+  live pages still paints in one layer beneath them. A slot's answer carries
+  content of the host's own type, which `paint` fixes as another frame, a
+  texture, or something the host draws itself. A link to a folded group now
+  stops at the edge of its disc, where before its arrow was hidden under it;
+  the setting that keeps Map's link pictures leaves that as Map has it. The
+  gesture bindings were read from Map's code and are checked against Map's own
+  tests in V6.

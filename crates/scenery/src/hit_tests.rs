@@ -175,7 +175,8 @@ fn a_summary_takes_the_click_and_the_links_of_its_members() {
     let link = &view.links()[0];
     let fold = crate::links::LinkEnd::Fold(FoldId(0));
     assert_eq!((link.from, link.to), (fold, crate::links::LinkEnd::Item(c)));
-    assert_eq!(link.path.points()[0], middle);
+    // The link sets out from the edge of the fold's disc.
+    assert_eq!(link.path.points()[0], Vec2::new(80.0, 80.0));
 }
 
 #[test]
@@ -230,9 +231,24 @@ fn a_marquee_gathers_touched_items_and_links() {
     let tables = tables(scene.build());
     let view = present(&tables, Camera::default(), ViewSettings::default());
     let rect = |x, w| Rect::new(Vec2::new(x, -2.0), Size2::new(w, 4.0));
-    assert_eq!(view.items_within(rect(5.0, 30.0)), [a]);
-    assert_eq!(view.items_within(rect(5.0, 90.0)), [a, b]);
-    assert!(view.items_within(rect(40.0, 10.0)).is_empty());
+    let touching = |x, w| view.items_within(rect(x, w), Within::Touching);
+    assert_eq!(touching(5.0, 30.0), [a]);
+    assert_eq!(touching(5.0, 90.0), [a, b]);
+    assert!(touching(40.0, 10.0).is_empty());
+    for item in [a, b] {
+        let bounds = view.item(item).unwrap().bounds;
+        let part = |share: f32| {
+            let size = sceno::Size2::new(bounds.size.w * share, bounds.size.h * share);
+            Rect::new(bounds.origin, size)
+        };
+        for (share, middle, whole) in [(0.4, false, false), (0.6, true, false), (1.0, true, true)] {
+            let taken = |rule| view.items_within(part(share), rule).contains(&item);
+            assert_eq!(
+                (taken(Within::Middle), taken(Within::Whole)),
+                (middle, whole)
+            );
+        }
+    }
     assert_eq!(view.links_within(rect(40.0, 10.0)), [RelationId(0)]);
 }
 

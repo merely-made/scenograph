@@ -22,7 +22,14 @@ epoch, and a click carries the stamp of the frame it was aimed at.
 | `hit` | picking, marquees, keyboard traversal, accessibility stops |
 | `carry` | what a selection means after the scene is rebuilt |
 | `view` | the mounted view |
+| `slots` | live content in items: the host answers with content or a refusal |
+| `gesture` | pointers, touch, wheel and keys as requests the host may drop, with every binding a setting |
+| `paint` | a frame as `paint_list_api` commands, back to front (feature `paint`, on by default) |
 | `focus` | reversible neighbourhood focus (feature `focus`, on by default) |
+
+`cargo run -p scenery --example gallery -- <font.ttf> <picture.png>` paints
+every standard mark, a tilted view, and a scene inside a document inside a
+scene, with no window.
 
 Without default features the crate needs only
 [`sceno`](https://crates.io/crates/sceno),

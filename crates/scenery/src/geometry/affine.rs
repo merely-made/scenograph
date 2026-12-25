@@ -1,6 +1,8 @@
 use sceno::{Rect, Size2, Transform2, Vec2};
 use serde::{Deserialize, Serialize};
 
+use super::length_of;
+
 /// A 2D affine map. A point `p` lands at `x * p.x + y * p.y + translate`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Affine2 {
@@ -116,8 +118,8 @@ impl Affine2 {
 
     /// The larger of the two axis lengths, for scaling a width or a radius.
     pub fn stretch(&self) -> f32 {
-        let along_x = self.x.x.hypot(self.x.y);
-        let along_y = self.y.x.hypot(self.y.y);
+        let along_x = length_of(self.x.x, self.x.y);
+        let along_y = length_of(self.y.x, self.y.y);
         along_x.max(along_y)
     }
 }

@@ -4,9 +4,22 @@ use sceno::{InstanceId, Rect, Vec2};
 use scenotime::{FoldId, RegionId, RelationId};
 use serde::{Deserialize, Serialize};
 
-use crate::geometry::{ItemGeometry, centre_of, rect_contains, rects_meet};
+use crate::geometry::{ItemGeometry, centre_of, far_corner, length_of, rect_contains, rects_meet};
 use crate::refs::{FrameStamp, ItemRef, StaleFrame, Target};
 use crate::view::{GroundPart, SceneView};
+
+/// When a marquee takes an item in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Within {
+    /// Once it reaches the item's middle.
+    #[default]
+    Middle,
+    /// Once it touches the item's bounds.
+    Touching,
+    /// Once it holds all of them.
+    Whole,
+}
 
 /// The kinds of thing a click can land on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -81,7 +94,7 @@ impl SceneView {
     }
 
     pub fn fold_at(&self, at: Vec2) -> Option<FoldId> {
-        let near = |centre: Vec2, reach: f32| (at.x - centre.x).hypot(at.y - centre.y) <= reach;
+        let near = |centre: Vec2, reach: f32| length_of(at.x - centre.x, at.y - centre.y) <= reach;
         let badge = self.settings().fold_reach;
         self.folds()
             .iter()
@@ -133,10 +146,17 @@ impl SceneView {
         })
     }
 
-    /// Items whose painted bounds touch a screen rectangle, back to front.
-    pub fn items_within(&self, rect: Rect) -> Vec<InstanceId> {
+    /// Items a screen rectangle takes in, back to front.
+    pub fn items_within(&self, rect: Rect, rule: Within) -> Vec<InstanceId> {
         self.items()
-            .filter(|item| rects_meet(item.bounds, rect, f32::EPSILON))
+            .filter(|item| match rule {
+                Within::Middle => rect_contains(rect, item.centre()),
+                Within::Touching => rects_meet(item.bounds, rect, f32::EPSILON),
+                Within::Whole => {
+                    rect_contains(rect, item.bounds.origin)
+                        && rect_contains(rect, far_corner(item.bounds))
+                },
+            })
             .map(|item| item.instance)
             .collect()
     }
@@ -218,7 +238,7 @@ impl SceneView {
             return self
                 .nearest_by(|item| {
                     let at = centre_of(item.bounds);
-                    Some((at.x - middle.x).hypot(at.y - middle.y))
+                    Some(length_of(at.x - middle.x, at.y - middle.y))
                 })
                 .map(|instance| self.reference(instance));
         };

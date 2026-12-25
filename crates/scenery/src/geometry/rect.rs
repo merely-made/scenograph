@@ -1,5 +1,12 @@
 use sceno::{Rect, Size2, Vec2};
 
+/// The length of a step. A square root is exact everywhere, and the usual `hypot` is not: it
+/// comes from each platform's own library, and a web view then differs from a native one.
+pub fn length_of(x: f32, y: f32) -> f32 {
+    let (x, y) = (f64::from(x), f64::from(y));
+    (x * x + y * y).sqrt() as f32
+}
+
 /// The rectangle with these two corners, in either order.
 pub fn rect_between(a: Vec2, b: Vec2) -> Rect {
     let low = Vec2::new(a.x.min(b.x), a.y.min(b.y));

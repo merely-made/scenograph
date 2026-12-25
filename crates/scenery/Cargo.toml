@@ -12,12 +12,15 @@ keywords = ["projection", "scene", "graph", "visualization"]
 categories = ["visualization"]
 
 [features]
-default = ["focus"]
+default = ["focus", "paint"]
 # Reversible neighbourhood focus, the only part that needs the solvers.
 focus = ["dep:scenomise"]
+# Painting a frame as `paint_list_api` commands.
+paint = ["dep:paint_list_api"]
 
 [dependencies]
 libm.workspace = true
+paint_list_api = { workspace = true, optional = true }
 sceno.workspace = true
 scenograph.workspace = true
 scenomise = { workspace = true, optional = true }
@@ -25,7 +28,15 @@ scenotime.workspace = true
 serde.workspace = true
 
 [dev-dependencies]
+netrender = { workspace = true, features = ["vello-cpu"] }
+paint_list_render.workspace = true
+png = "0.17"
 serde_json.workspace = true
+skrifa = ">=0.50.0, <0.51.0"
+
+[[example]]
+name = "gallery"
+required-features = ["paint"]
 
 [lints]
 workspace = true

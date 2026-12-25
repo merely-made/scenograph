@@ -3,7 +3,7 @@
 use sceno::{Size2, Vec2};
 use serde::{Deserialize, Serialize};
 
-use crate::geometry::Affine2;
+use crate::geometry::{Affine2, length_of};
 
 /// A view of the world plane. `offset` is where the world origin lands on screen, `zoom`
 /// is screen units per world unit, `yaw` turns the ground and `tilt` foreshortens it, with
@@ -260,7 +260,7 @@ impl Glide {
         camera.pan(self.velocity);
         self.velocity.x *= settings.decay;
         self.velocity.y *= settings.decay;
-        if self.velocity.x.hypot(self.velocity.y) < settings.stop {
+        if length_of(self.velocity.x, self.velocity.y) < settings.stop {
             self.stop();
         }
         self.is_moving()

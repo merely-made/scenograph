@@ -3,7 +3,7 @@ use std::sync::Arc;
 use sceno::{Footprint, Rect, Size2, Vec2};
 use scenograph::presentation::{Body, Silhouette};
 
-use super::Affine2;
+use super::{Affine2, length_of};
 
 /// The shape an item is painted and clicked with, in its own units around its own origin.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -79,6 +79,25 @@ impl Outline {
         }
     }
 
+    /// The outline moved outward by `by` in its own units, or inward when negative. A shape
+    /// from the scene stays as it is.
+    pub fn grown(&self, by: f32) -> Self {
+        let larger =
+            |size: &Size2| Size2::new((size.w + by * 2.0).max(0.0), (size.h + by * 2.0).max(0.0));
+        match self {
+            Self::Box { size, radius } => {
+                let radius = if *radius > 0.0 { radius + by } else { 0.0 };
+                Self::boxed(larger(size), radius.max(0.0))
+            },
+            Self::Ellipse { size } => Self::Ellipse { size: larger(size) },
+            Self::Unit { points, size } => Self::Unit {
+                points,
+                size: larger(size),
+            },
+            Self::Nothing | Self::Shape(_) => self.clone(),
+        }
+    }
+
     pub fn is_nothing(&self) -> bool {
         self.bounds().is_none()
     }
@@ -106,7 +125,7 @@ impl Outline {
                 }
                 let ox = (dx - (hw - radius)).max(0.0);
                 let oy = (dy - (hh - radius)).max(0.0);
-                *radius == 0.0 || ox.hypot(oy) <= *radius
+                *radius == 0.0 || length_of(ox, oy) <= *radius
             },
             Self::Ellipse { size } => {
                 let (hw, hh) = (size.w * 0.5, size.h * 0.5);
@@ -140,7 +159,7 @@ impl Outline {
                     x.abs() * hw
                         + y.abs() * hh
                         + if *radius > 0.0 {
-                            radius * x.hypot(y)
+                            radius * length_of(x, y)
                         } else {
                             0.0
                         }
@@ -153,8 +172,8 @@ impl Outline {
             Self::Ellipse { size } => {
                 let (hw, hh) = (size.w * 0.5, size.h * 0.5);
                 Some(around(Vec2::new(
-                    (map.x.x * hw).hypot(map.y.x * hh),
-                    (map.x.y * hw).hypot(map.y.y * hh),
+                    length_of(map.x.x * hw, map.y.x * hh),
+                    length_of(map.x.y * hw, map.y.y * hh),
                 )))
             },
             Self::Unit { points, size } => bounds_of(
@@ -202,7 +221,7 @@ impl Outline {
     /// Where a ray from the origin of the outline leaves it.
     pub fn edge_toward(&self, direction: Vec2) -> Option<Vec2> {
         let bounds = self.bounds()?;
-        let length = direction.x.hypot(direction.y);
+        let length = length_of(direction.x, direction.y);
         if !length.is_finite() || length <= f32::EPSILON {
             return None;
         }
@@ -352,7 +371,7 @@ fn line_in_shape(shape: &Footprint, a: Vec2, b: Vec2) -> Option<(f32, f32)> {
             let half = width * 0.5;
             for pair in points.windows(2) {
                 let (dx, dy) = (pair[1].x - pair[0].x, pair[1].y - pair[0].y);
-                let length = dx.hypot(dy);
+                let length = length_of(dx, dy);
                 for end in pair {
                     if let Some((low, high)) = line_in_ellipse(a, b, (end.x, end.y), half, half) {
                         keep(low, high);
