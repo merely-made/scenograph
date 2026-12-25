@@ -2,7 +2,8 @@
 
 **Status: landed, 2026-12-24.** D1 to D4 are built and verified across
 `scenograph`, `scenomise`, and `scenery`; consumer caller wiring in
-`graphshell` (`cartography`) follows in that repository.
+`graphshell` (`cartography`) is part of the
+[shared view plan](2026-12-25_shared_view_plan.md) (its D8 and V6).
 
 Growing a scene by adding neighbors or unfolding a group should disturb as
 few existing placements as possible, keeping full rearrangement explicit.

@@ -1,0 +1,504 @@
+# The shared view: scenery and sceneshifter
+
+**Status: plan, 2026-12-25.** D1 to D8 are settled. Nothing here is built.
+`scenery` holds only `focus`; `sceneshifter` is empty.
+
+A placed scene should be shown, moved through and clicked the same way in
+every application, with one computation deciding where an item is painted,
+where it is clicked and what a screen reader is told. This plan builds the
+runtime that the [engine plan](2026-12-19_scenograph_engine_plan.md) assigns to
+`scenery` and `sceneshifter` (its D1 to D4) and moves every application that
+draws a scene onto it. The engine plan's done-conditions table stays the
+authority for the finished boundary.
+
+## Decisions
+
+Each answer below is an option Mark chose on a question card. The quoted text
+is the option as it was shown.
+
+- **D1. Map is a scene (Mark, 2026-12-25).** Refines scenograph-engine D1.
+  “Map becomes a scene (Recommended). Cartography keeps a scene of item ids,
+  patched as the graph changes, and only its edge translates to graph nodes.
+  The same page can appear twice with its own size, mark and click area, as
+  the plan's done-table asks. Largest migration, and the 8 ms limit has to be
+  re-proved.” The other option gave `scenery` a generic key and left Map on
+  graph nodes.
+
+  Links: area The stack · draws on scenograph-engine D1 · summary Cartography keeps a patched scene of instance ids and translates to graph nodes only at its edge
+
+- **D2. Focus across a rebuilt remote scene (Mark, 2026-12-25).** New.
+  “Keep it when unambiguous (Recommended). Selection and focus carry over only
+  if the source appears exactly once both before and after. Otherwise they
+  clear. Needs no format change, and can't jump to the wrong copy.”
+
+  Links: area The stack · draws on scenograph-engine D1, occurrence-pins D1 · summary Remote selection and focus survive a new epoch only for a source that occurs exactly once on both sides
+
+- **D3. Terrain (Mark, 2026-12-25).** New.
+  “Interface plus test terrain (Recommended). Build the renderer interface,
+  card placement, depth order and click handling in scenery, and prove hiding
+  with a simple test height field. Real isometer terrain stays with the depth
+  plan and plugs into the same interface.”
+
+  Links: area The stack · draws on scenograph-engine D1 · summary scenery owns the spatial renderer interface and proves occlusion on a test height field
+
+- **D4. Live content (Mark, 2026-12-25).** Refines scenograph-engine D2.
+  “The host decides (Recommended). scenery reports the item and its slot, and
+  the host answers with content or a refusal. scenery drops the pixels and
+  input of anything refused, and enforces a nesting limit you can set. No
+  format change. P5 and P6 stay in the hosting plan and can feed the same slot
+  later.”
+
+  Links: area The stack · draws on scenograph-engine D2 · summary The host answers each slot with content or a refusal and scenery enforces refusal and a nesting limit
+
+- **D5. Stacking (Mark, 2026-12-25).** New.
+  “Depth decides both (Recommended). Each item paints as one unit (body,
+  content, face, pin), back to front, and the click goes to the topmost
+  painted item. Overlaps look right when tilted. It needs more paint layers
+  where items with content overlap, so its cost gets measured against the 8 ms
+  limit.”
+
+  Links: area The stack · draws on scenograph-engine D1 · summary One order decides both paint and picking and an item paints as one unit
+
+- **D6. Gestures (Mark, 2026-12-25).** New.
+  “scenery, with settings (Recommended). One gesture handler with configurable
+  buttons, keys, touch rules and distances. It returns requests such as
+  select, move or pan, and the host decides which to allow. Map's current
+  bindings become the default, and boards and swatches get the same
+  behaviour.”
+
+  Links: area The stack · draws on scenograph-engine D1 · summary scenery owns one configurable gesture handler that returns requests for the host to allow
+
+- **D7. Which applications move (Mark, 2026-12-25).** New.
+  “Every app that draws a scene (Recommended). The four, plus Turnstone's web
+  product and practice views, Woodshed's Stage, isocosm's world viewer,
+  Mesocosm's scene leaf, Knot's recipe scenes and Cleromancy's ambient scene.
+  Removes the duplicate view math across the family, in line with your
+  no-app-local-copies rule.” The four are Turnstone Map, remote boards,
+  Mere-view and Cambium swatches.
+
+  Links: area The stack · draws on scenograph-engine D1, scenograph-engine D4 · summary Every family application that draws a scene moves onto scenery
+
+- **D8. Stability wiring in Map (Mark, 2026-12-25).** New.
+  “Include it (Recommended). Map gets small-movement placement for new
+  neighbours, room made for opened folds, and reversible focus while its
+  positions are already being reworked. Adds that plan's Map behaviour and
+  tests to this task.”
+
+  Links: area The stack · draws on spatial-stability D1, spatial-stability D2, spatial-stability D3, spatial-stability D4 · summary Map takes up incremental placement, fold corridors and reversible focus as part of the shared view move
+
+### Settled from standing rules, open to rejection
+
+These were not asked. Each follows a rule already on record.
+
+| Choice | Rule it follows |
+| --- | --- |
+| `scenery` emits `paint_list_api::PaintCmd` directly and defines no paint format of its own. | Engine plan, “Use the existing Netrender paint vocabulary for marks”. |
+| `sceneshifter` depends on Seiche. Seiche's body key is a petgraph `NodeIndex`, unrelated to a graph node, so the adapter assigns its own and lets a caller supply them. | scenograph-engine D3. Seiche sorts by index and seeds one law from it, so Map's recorded layouts hold only if Map keeps its indices. |
+| Callers pass forces as Seiche's `ForceSetDescriptor`. The dynamics catalogue and action permissions stay with callers. | scenograph-engine D3, “Graphshell supplies graph-specific inputs”. |
+| One fit function with settings. Each surface's present fit becomes a named preset, so no surface reframes by moving. | Configurable settings over hardcoded defaults. |
+| Compiled local scenes carry selection across a recompile by `OccurrenceKey`. D2 covers scenes that arrive without one. | Engine plan, “Rebind across a recompile by qualified occurrence identity where it survives”. |
+
+## Module boundaries
+
+`scenery` keeps small modules that can each be used and tested alone.
+
+| Module | Holds | Feature |
+| --- | --- | --- |
+| `camera` | `Camera`, projection and inverse, zoom about a point, pan, orbit, glide, limits, `SavedView` | always |
+| `fit` | `FitSettings`, presets, `fit` | always |
+| `geometry` | One projected record per item, ground and upright | always |
+| `order` | `StackRule`, `StackKey` | always |
+| `cull` | Visible instances for a viewport | always |
+| `choice` | Representation choice with hysteresis, seat assignment within a budget | always |
+| `labels` | Candidate sides, priority, budget, obstacles, truncation request | always |
+| `links` | Attachment points, parallel offsets, self-links, distance to a link | always |
+| `hit` | `HitIndex`, `pick`, `traverse` | always |
+| `slots` | `ContentKey`, `BindingGeneration`, `SlotAnswer`, nesting limit | always |
+| `carry` | Identity across epochs and recompiles | always |
+| `gesture` | `GestureSettings`, `Gestures`, `ViewRequest` | always |
+| `view` | `SceneView`, `PresentedFrame`, `FrameStamp` | always |
+| `paint` | Standard marks, links, regions, labels to `PaintCmd` | `paint` (default) |
+| `spatial` | `SpatialRenderer`, `HeightField` | `spatial` |
+| `focus` | Existing `FocusSession`; the only module that needs `scenomise` | `focus` (default) |
+
+`sceneshifter` holds `bodies` (instance to body), `roles`, `sampler`,
+`drag` and `rest`. It depends on `sceno`, `scenotime`, `scenery` with default
+features off, and Seiche.
+
+| Repository | Keeps |
+| --- | --- |
+| Graphshell, Cartography | Graph walks, looks, faces, signals, the node table, the dynamics catalogue, permissions, persistence |
+| Graphshell, `graphshell-host` | Admission of remote scenes, resolving a slot's live reference |
+| Cambium | Controls, focus traversal, accessibility publication, platform events, producer leases |
+| Applications | Which scene to show, which requests to allow |
+
+Edges added: `scenery` to `netrender.git` (`paint_list_api`, optional) and
+`sceneshifter` to `seiche.git`. Neither closes a repository cycle.
+
+## Data structures
+
+Illustrative, not compile-ready.
+
+### Identity and frames
+
+```rust
+pub struct ViewId(pub u64);            // one mount lifetime
+pub struct FrameId(pub u64);
+pub struct ItemRef { pub view: ViewId, pub epoch: SceneEpoch, pub instance: InstanceId }
+pub struct FrameStamp { pub view: ViewId, pub epoch: SceneEpoch, pub revision: Revision, pub frame: FrameId }
+
+pub struct ViewInput<'a> {
+    pub epoch: SceneEpoch, pub revision: Revision,
+    pub tables: &'a SceneTables,
+    pub marks: &'a dyn MarkSource,      // NodeMark and link mark by instance
+    pub motion: Option<&'a dyn PositionSource>,
+    pub lift: Option<&'a dyn LiftSource>,
+    pub changes: SceneChanges,          // All, or the instances and links touched
+}
+
+pub struct PresentedFrame {
+    pub stamp: FrameStamp,
+    pub layers: Vec<Layer>,             // Marks(range of commands) | Content(SlotIx)
+    pub commands: PaintList,
+    pub slots: Vec<Slot>,
+    pub semantics: Vec<SemanticItem>,
+    pub next_wake: Option<Wake>,
+}
+```
+
+`SceneView` owns the camera, the per-item records and the hit index.
+`SceneView::present(input, size, settings)` returns a `PresentedFrame`.
+`SceneView::pick(stamp, point)` answers only for the frame it last presented.
+
+### One projected record
+
+```rust
+pub struct ItemGeometry {
+    pub instance: InstanceId,
+    pub ground: Vec2,                   // sampled position in world units
+    pub lift: f32,                      // view lift, never elevation
+    pub to_screen: Affine2,             // local shape to screen
+    pub stance: Stance,                 // Ground | Upright
+    pub sizing: Sizing,                 // World | Screen
+    pub body: Outline,                  // painted silhouette, local units
+    pub hit: Outline,                   // `item.hit`, else the painted body
+    pub bounds: Rect,                   // screen bounds of `body`
+    pub key: StackKey,
+}
+```
+
+Paint, picking, link ends, label obstacles and accessibility bounds all read
+this record. None of them computes a position again.
+
+### Camera and fit
+
+```rust
+pub struct Camera { pub offset: Vec2, pub zoom: f32, pub yaw: f32, pub tilt: f32 }
+pub struct CameraLimits { pub zoom: (f32, f32), pub tilt: (f32, f32), pub smallest_fit: f32 }
+pub struct FitSettings {
+    pub extent: FitExtent,              // Centres | Bodies | SceneBounds
+    pub insets: Insets, pub inset_space: InsetSpace,   // Screen | World
+    pub scale: (Option<f32>, Option<f32>),
+    pub align: (Align, Align),
+    pub follow_camera: bool,            // fit what yaw and tilt show
+}
+```
+
+| Preset | Settings |
+| --- | --- |
+| `map` | Centres, 160 world units each side, zoom 0.001 to 8, centred, follows the camera |
+| `board` | Scene bounds, the caller's screen insets, scale at most 1, centred across, top aligned |
+| `swatch` | None at first paint: the swatch builds its scene in leaf pixels, so zoom 1 is the present picture (F15). Asked to fit: bodies, the leaf's inset, no upper limit, centred |
+
+`SavedView { version, camera, size }` stores yaw and tilt beside offset and
+zoom. A saved map without them opens at yaw 0 and tilt 1, as it does today.
+The size lets a view reopen on the same world point in a different pane.
+
+### Order
+
+```rust
+pub enum StackRule { Authored, Depth }
+pub struct StackKey { pub layer: i16, pub depth: i32, pub order: i32, pub instance: u32 }
+```
+
+Compared field by field. `Authored` leaves `depth` at 0, which makes the order
+the one `SceneTables::pick` already uses. `Depth` fills it with the rounded
+rotated depth Cartography uses now. Map selects `Depth`; boards and swatches
+select `Authored` while flat and `Depth` once tilted. Both are settings.
+
+An item's stem, body, content, face, label chip and pin mark are one unit.
+Runs of items whose bounds do not overlap any seated item batch into a single
+`Marks` layer, so a layer break is spent only where content really overlaps.
+
+### Slots
+
+```rust
+pub struct Slot {
+    pub item: ItemRef, pub allocation: Rect, pub to_view: Affine2,
+    pub clip: ClipShape, pub generation: BindingGeneration, pub depth: u8,
+}
+pub enum SlotAnswer {
+    Commands { list: PaintList, measured: Option<Size2> },
+    Texture { key: u64, content_generation: u64 },
+    Pending,
+    Refused(Refusal),                   // Denied | Withdrawn | TooDeep | Failed
+}
+```
+
+`depth` counts enclosing slots. `SlotSettings::max_depth` defaults to 4, the
+default the hosting relay plan already names. Past it `scenery` answers
+`TooDeep` without asking the host. A refusal advances `generation`, removes the
+content layer from the next frame, and paints the item's own mark in its place.
+
+### Gestures
+
+```rust
+pub enum ViewRequest {
+    Select { target: Target, mode: SelectMode }, Activate(ItemRef), Context(Target, Vec2),
+    BeginMove(ItemRef), Move { item: ItemRef, to: Vec2 }, EndMove(ItemRef), CancelMove(ItemRef),
+    Marquee { rect: Rect, mode: SelectMode, done: bool },
+    Camera(Camera), Child { slot: SlotRef, event: ChildEvent },
+}
+pub enum Target { Item(ItemRef), Link(LinkRef), Fold(FoldRef), Region(RegionRef), Ground(Vec2) }
+```
+
+`GestureSettings` holds the button and modifier table, click slop (4 px), link
+reach (6 px), fold badge reach (12 px), wheel step (1.15), glide decay (0.85),
+touch rules and hit priority. Defaults are Map's present values. A host applies
+a request or drops it; dropping `BeginMove` makes the rest of that press inert.
+
+### Spatial renderer
+
+```rust
+pub trait SpatialRenderer {
+    type Picture; type Error;
+    fn abilities(&self) -> Abilities;
+    fn set_ground(&mut self, ground: &dyn GroundSource);
+    fn frame(&mut self, view: &SpatialView, cards: &[Card], lines: &[Line]) -> Result<Self::Picture, Self::Error>;
+    fn project(&self, at: [f32; 3]) -> Option<ScreenPoint>;
+    fn pick(&self, at: [f32; 2]) -> Option<SpatialHit>;
+}
+```
+
+This is the trait the scene depth plan sketched
+(`graphshell/design_docs/graphshell_docs/implementation_strategy/2026-12-16_scene_depth_plan.md`),
+with the picture type left to the adapter so that `scenery` needs no wgpu.
+`HeightField` implements it on the CPU for tests. A card's elevation comes from
+the caller until `sceno` carries one.
+
+### Motion
+
+```rust
+pub struct Shifter { /* physics, bodies, roles, sampler */ }
+pub enum Keys { Assigned, Supplied(Box<dyn Fn(InstanceId) -> NodeIndex>) }
+pub struct Sample { pub epoch: SceneEpoch, pub binding: u64, pub positions: Vec<(InstanceId, Vec2)> }
+```
+
+`bind(epoch, tables, forces, roles)` starts a binding; `patch` adds and retires
+bodies; `sample()` implements `PositionSource`. `sceno::Hold` maps to Seiche's
+role of the same name. Encoded axes are fixed on the body.
+
+### Map's scene
+
+Cartography gains a `MapScene`: `SceneTables`, an epoch, a revision, and two
+maps, `instance → (NodeKey, member, lifetime)` and `NodeKey → instances`.
+`Graph::changes_since` patches it on the path that already patches `LookTable`,
+`Places` and `HeldLinks`. A graph replacement starts a new epoch. Instance ids
+are not reused inside an epoch even though petgraph reuses node indices.
+
+## Invariants
+
+1. **One geometry.** The painted bounds, the pick and the accessibility bounds
+   of an item in a frame come from the same `ItemGeometry`.
+2. **Topmost painted is topmost picked.** Both sort by `StackKey`.
+3. **A reference names one occurrence.** An `ItemRef` with another view, an
+   earlier epoch or a retired instance resolves to nothing. It is never
+   reassigned, whether or not the same source survives elsewhere.
+4. **Input is judged against the frame on screen.** A pick carries the
+   `FrameStamp` it was made against, and an older stamp fails.
+5. **Refused means gone.** After a refusal no layer, semantic item or input
+   route mentions that content.
+6. **Motion is an overlay.** Samples never write to `SceneTables`, a score, a
+   seed or a saved view. A move is saved only by a host's own command.
+7. **Late results are rejected.** A sample or measurement from an earlier
+   binding, epoch or generation is discarded.
+8. **Lift is not elevation.** View lift moves the upright picture. Elevation
+   belongs to the scene and the spatial renderer.
+9. **Incremental equals fresh.** A patched view and a rebuilt one present the
+   same frame.
+10. **Spaces compose.** Every item goes through `space_to_world`. No consumer
+    reads `transform.translate` as a world position.
+
+## Edge cases
+
+| Case | Behaviour |
+| --- | --- |
+| Item removed while pressed or dragged | Capture ends, `CancelMove` or `ChildEvent::Cancel` is sent once, later moves are inert |
+| Item reordered between press and release | The press keeps its `ItemRef`, so the release goes to the same occurrence |
+| Remote scene in a new epoch | Per D2, a source with one occurrence on each side carries selection and focus. Folded and hidden occurrences count. Drags and captures always end |
+| Hit shape larger than the body | Clicks use the hit shape. Bounds and paint use the body |
+| Non-invertible or non-finite transform | The item is neither painted nor picked, and is counted in the frame's report |
+| Point item | Painted at the mark's size, with the setting's minimum hit reach |
+| Screen-sized item at low zoom | Bounds are screen-sized for culling, labels and picks alike |
+| Item in a fold | Its links attach to the stand-in. A click on the stand-in names the fold |
+| Both ends of a link hidden | Not painted, not picked |
+| Child wants a wheel event at its scroll end | The child answers unhandled and the parent zooms |
+| Slot allocation changes | The child is asked again at its new size. Zoom alone never reflows it |
+| Assigned cell with a larger child | Clipped to the cell |
+| Seiche off, paused or refused | Solved positions and Scenotime transitions, with the same ids |
+| Terrain covers a card | The pick returns the ground. A partly covered card picks only where it shows |
+
+## Feature targets
+
+Each target lists its done-conditions. Order is only what the dependencies
+force: consumers need the view, and Map's motion needs `sceneshifter`.
+
+### V1. The view core
+
+`camera`, `fit`, `geometry`, `order`, `cull`, `choice`, `labels`, `links`,
+`hit`, `carry` and `view` in `scenery`.
+
+- Projection and its inverse agree within 0.01 px across yaw, tilt and zoom at
+  the limits. Each fit preset reproduces the numbers of the function it
+  replaces on that function's own test cases.
+- A scene with two occurrences of one source gives them different marks,
+  non-square sizes, holds and hit targets. After a reorder, and after deleting
+  either one, the old reference resolves to the same occurrence or to nothing.
+- For 1,000 seeded scenes, the item picked at a point is the last one painted
+  there, checked against the painted shapes by an independent rasteriser.
+- With `StackRule::Authored` and a flat camera, `pick` agrees with
+  `SceneTables::pick` on the same scenes.
+- A patched view equals a fresh one after random edit sequences.
+- `--no-default-features` builds without `scenomise` and `paint_list_api`, on
+  native, `wasm32-unknown-unknown` and `wasm32-wasip2`.
+
+### V2. Paint and slots
+
+- Every standard mark, link form, region and label paints from a scene with no
+  graph or document engine present, and the picture is captured.
+- A document slot inside a scene and a scene inside a document both work,
+  including a scene inside a document slot on another scene. Checked:
+  assigned and measured reflow, page scroll against scene pan and zoom,
+  clipping, capture loss, keyboard traversal and stale callbacks.
+- A denied, withdrawn or too-deep slot paints none of its last content on the
+  next frame and receives no event. The test first shows the same content and
+  input arriving while allowed.
+- Seated content and plain bodies that overlap paint in depth order.
+
+### V3. Gestures and traversal
+
+- One recorded input script gives the same requests on native and web hosts.
+- Changing a binding, a distance or a touch rule in settings changes the
+  requests. The defaults reproduce Map's present gestures.
+- Arrow keys reach the nearest item in a direction, every item is reachable,
+  and the order read by a screen reader names the same targets.
+
+### V4. Motion
+
+- Turning Seiche on and off preserves instance ids, solved targets and
+  authored coordinates. Pin, release, pause and restore each return the item to
+  where the role says.
+- A sample taken before a rebind or a removal is discarded.
+- `PhysicsBoard`'s callers run on `sceneshifter` and the type is gone.
+- Map's recorded layouts are unchanged with supplied keys.
+
+### V5. Depth
+
+- Flat, tilted and spatial picks agree with the visible geometry. In a tilted
+  view a click on the visible part of a raised card selects it.
+- On the height field, a hill hides a card, a click on the hidden part returns
+  the ground, and the card answers again once the camera turns.
+- View lift and elevation set together stay separate in the record.
+
+### V6. Map
+
+- `MapScene` is the only source of positions, order and bounds for paint,
+  picking and accessibility. `NodeKey` does not appear in the frame, pick,
+  label or camera paths.
+- One page shown twice has two bodies, two click areas and two names.
+- The large maps plan's limits hold on the M4, at 10,000 pages on both paint
+  paths: rest, pan and zoom under 8 ms, select under 16 ms, a new title or page
+  and its frame under 16 ms. The measurement is that plan's own
+  `canvas::tests::scale::frame_cost_by_map_size`.
+- Per D8, a new neighbour is placed by `place_neighbors`, an opened fold by
+  `unfold_corridor`, and focus uses `FocusSession`. The spatial stability
+  plan's conditions hold on a Map fixture, and the seed at +12, +12 is gone.
+- Saved maps open unchanged.
+
+### V7. The other surfaces
+
+| Surface | Done when |
+| --- | --- |
+| Remote boards | Clicks, keyboard, drag requests and accessibility bounds work. Items in a nested space land where the space puts them. Fold and item accessibility keys cannot collide |
+| Mere-view | Uses `scenery` directly. The hidden Cartography canvas and `separate()` are gone |
+| Cambium swatches | `GraphViewport`, label layout and hit bounds come from `scenery`. Wheel zoom holds the point under the pointer. The eight repositories that call the swatch build and pass |
+| Turnstone web product and practice views | Their own fits and `to_screen` are gone |
+| Woodshed Stage | Overview, related and relationship views use `scenery`; board motion uses `sceneshifter` |
+| isocosm world viewer, Mesocosm scene leaf | Their own fits are gone, and the leaf's items can be picked |
+| Knot recipe scenes, Cleromancy ambient scene | Their own normalising and inverse are gone, and item scale and space are honoured |
+
+### V8. Host parity
+
+- The portable application and its native and web hosts keep saved views,
+  edits, projection offers and input behaviour.
+- Painted bounds, picks and accessibility bounds are compared at 0.75, 1, 1.5
+  and 2 device scale on native and web, for Map, a remote board and a swatch.
+- A target shifted by 3 px, and one from an earlier frame, each fail the
+  comparison. Both are run beside the passing case.
+
+## Findings
+
+All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
+74f5ff31, except where a run is named. Defects were read, not reproduced.
+
+- **F1.** 152 of Cartography's 285 Rust files name `NodeKey`. Paint, picking
+  and camera code mostly use it as an opaque id. The graph enters through the
+  producers of looks, labels, faces, links, folds and routes.
+- **F2.** Bounds become a camera in three places: `framing.rs`,
+  `lifecycle.rs` and `board_scene.rs` under
+  `graphshell/host/crates/canvas/cartography/src/canvas/`. `content_fit`
+  ignores yaw and tilt. Four more fits sit in Woodshed, isocosm, Mesocosm and
+  Turnstone's web port. Zoom about a point is written six times and
+  normalising a scene to 0..1 six times.
+- **F3.** Map picks by depth (`input/pointer.rs`, `pick_at`) but paints fixed
+  layers: tiers, stems, bodies, node content, faces, pins
+  (`frame/render_loop.rs`). A farther face can cover a nearer body that still
+  takes the click.
+- **F4.** Map's accessibility rectangle (`reader.rs`, `item_rect`) uses the
+  ground position and ignores lift. Picking uses the lifted billboard.
+- **F5.** The remote board takes no input. `board_scene`
+  (`graphshell/host/crates/graphshell/graphshell-host/src/board.rs`) reads
+  `transform.translate` and ignores `item.space`.
+- **F6.** Remote board accessibility parses the card id as a number and falls
+  back to the row number for `fold:N`, which can equal an instance id
+  (`turnstone/ports/graphshell/src/web_tree/remote.rs`, `board_semantics`).
+- **F7.** `set_projection_score` and `set_compiled_projection` keep only the
+  first occurrence of a node, so Map cannot show one page twice today.
+- **F8.** Remote snapshots carry a source and an instance id and no occurrence
+  id. Only `CompiledProjection` has occurrences.
+- **F9.** The large maps plan measured the default path at 10,000 pages as
+  5.9 ms at rest, 8.0 panning, 7.9 zooming and 10.0 selecting on the M4. The
+  default path has no slack while panning.
+- **F10.** Seiche keys bodies by `petgraph::stable_graph::NodeIndex`
+  (`seiche-model/src/lib.rs`) and has no graph-kernel dependency.
+- **F11.** Run: the family cycle check on manifest copies of ten repositories
+  passes with both new edges added, and fails with a deliberate
+  `scenery` to `cambium` edge.
+- **F12.** Map has none of the spatial stability behaviour.
+  `mint_node_as_with_transition` (`input.rs`) seeds at +12, +12 and settles;
+  `expand_fold` removes the fold and makes no room.
+- **F13.** `sceno::Representation::LivePane` cannot say what fills it. The
+  hosting relay plan's P5 and P6 own that and await their own rulings.
+- **F14.** Two checkouts hold unlanded work near these files:
+  `cambium-dial` and `turnstone-dial` in Rootstock and Sprigging, and
+  `graphshell-synthesis` and `turnstone-synthesis` in canvas and swatch files.
+- **F15.** A Cambium swatch stretches each axis of its 0..1 positions to the
+  leaf separately (`GraphViewport::project`, Sprigging `glyphs.rs`), and has no
+  fit. A `scenery` camera has one zoom, so the swatch scales positions into
+  leaf pixels when it builds its scene, again when the leaf resizes, and turns
+  its fractional pan into pixels. The picture stays as it is.
+
+## Progress
+
+- **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
+  this design. No code has changed.

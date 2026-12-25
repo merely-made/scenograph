@@ -3,7 +3,9 @@
 **Status: in progress, 2026-12-21.** The eight crates and these documents have
 moved to this repository and every consumer takes them from it. D1 to D4
 settle what the engine does, D5 to D8 how it moved, D9 and D10 its first
-release. The shared view runtime is proposed, not landed.
+release. The shared view runtime is not landed; the
+[shared view plan](2026-12-25_shared_view_plan.md) settles its design and
+carries the work.
 
 Give a host a placed scene and it should be able to display it, move through
 it and pick what is under the pointer without constructing a graph. Give it

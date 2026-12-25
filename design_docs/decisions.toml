@@ -91,6 +91,62 @@ area = "The stack"
 summary = "The eight crates are released to crates.io from scenograph.git"
 draws_on = ["scenograph-engine D7", "scenograph-engine D9"]
 
+[decisions."shared-view D1"]
+title = "Map is a scene (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Cartography keeps a patched scene of instance ids and translates to graph nodes only at its edge"
+draws_on = ["scenograph-engine D1"]
+
+[decisions."shared-view D2"]
+title = "Focus across a rebuilt remote scene (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Remote selection and focus survive a new epoch only for a source that occurs exactly once on both sides"
+draws_on = ["occurrence-pins D1", "scenograph-engine D1"]
+
+[decisions."shared-view D3"]
+title = "Terrain (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "scenery owns the spatial renderer interface and proves occlusion on a test height field"
+draws_on = ["scenograph-engine D1"]
+
+[decisions."shared-view D4"]
+title = "Live content (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "The host answers each slot with content or a refusal and scenery enforces refusal and a nesting limit"
+draws_on = ["scenograph-engine D2"]
+
+[decisions."shared-view D5"]
+title = "Stacking (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "One order decides both paint and picking and an item paints as one unit"
+draws_on = ["scenograph-engine D1"]
+
+[decisions."shared-view D6"]
+title = "Gestures (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "scenery owns one configurable gesture handler that returns requests for the host to allow"
+draws_on = ["scenograph-engine D1"]
+
+[decisions."shared-view D7"]
+title = "Which applications move (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Every family application that draws a scene moves onto scenery"
+draws_on = ["scenograph-engine D1", "scenograph-engine D4"]
+
+[decisions."shared-view D8"]
+title = "Stability wiring in Map (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Map takes up incremental placement, fold corridors and reversible focus as part of the shared view move"
+draws_on = ["spatial-stability D1", "spatial-stability D2", "spatial-stability D3", "spatial-stability D4"]
+
 [decisions."spatial-stability D1"]
 title = "Scope in Scenograph (Mark, 2026-12-24)"
 source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
