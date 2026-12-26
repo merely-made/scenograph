@@ -159,3 +159,26 @@ An edit and its next frame, with about 300 pages in view: a new title 0.001 and
 0.30, a new page 0.51 and 0.83. The cause of the gap between the two days was
 not looked for. Full output on O-PC:
 `Code/testing/scenograph/2026-12-26-map-before/m4-frame-cost.txt`.
+
+### 2026-12-26, quiet M4 baseline
+
+Same release binary at graphshell `ab1e70056`, same command, five runs
+without a rebuild. One-minute loads at entry: 2.86, 2.67, 2.80, 2.61,
+2.40. No cargo or rustc at entry. Medians at 10,000 pages in ms:
+
+| Step | Default | GPU | Limit |
+| --- | ---: | ---: | ---: |
+| Rest | 3.2 | 0.20 | 8 |
+| Pan | 3.0 (2.8 to 3.6) | 0.41 | 8 |
+| Zoom | 3.0 | 0.66 | 8 |
+| Select | 3.8 | 1.1 | 16 |
+
+Source on O-PC: `Code/testing/scenograph/2026-12-26-map-before/m4-frame-cost-quiet.txt`.
+This does not explain the earlier 8.0 ms or replace a paired V6 measurement.
+
+### 2026-12-26, remote reader before migration
+
+O-PC, Turnstone `58b86b71`. Compiled the key expression extracted from
+`web_tree/remote.rs::board_semantics` with rustc, edition 2024. For visible
+ids `["1", "fold:0"]` it emitted `[1, 1]` and failed the uniqueness assertion
+(F6). This exercises the mapper, not a browser.

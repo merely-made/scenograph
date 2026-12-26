@@ -1,6 +1,6 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-26.** D1 to D8 are settled. V1 to V3 and V5
+**Status: in progress, 2026-12-26.** D1 to D9 are settled. V1 to V3 and V5
 are built in `scenery`. Of V4, the `sceneshifter` adapter is built and repeats
 `PhysicsBoard` bit for bit; that type still has its callers, and Map does not
 use the adapter yet.
@@ -89,6 +89,13 @@ is the option as it was shown.
   tests to this task.”
 
   Links: area The stack · draws on spatial-stability D1, spatial-stability D2, spatial-stability D3, spatial-stability D4 · summary Map takes up incremental placement, fold corridors and reversible focus as part of the shared view move
+
+- **D9. Collapsed summaries in Map (Mark, 2026-12-26).** Refines D8.
+  “One body for the summary (Recommended). Match remote boards and focus;
+  hidden members stop exerting separate forces.” Expansion still uses the
+  corridor solver.
+
+  Links: area The stack · draws on shared-view D8, spatial-stability D4 · summary A collapsed Map summary moves as one body carrying its hidden members
 
 ### Settled from standing rules, open to rejection
 
@@ -518,6 +525,12 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   hold of any kind but `Hold::Pinned`. A host that wants seeded or anchored
   bodies says so through `BodySource::hold` or `Roles`.
 
+- **F19 (2026-12-26).** Cartography's `tests/arrangement_goldens.rs`
+  hashes strategy projections before motion and has no folds. It cannot
+  decide D9. Check the supplied keys as well as the projection hashes.
+- **F20 (2026-12-26).** Reproduced F6 in the remote reader's key expression.
+  A summary's row number can be an ordinary item's id even in a two-card view.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -552,3 +565,5 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   before it grabs: `scene_motion` in Cartography turns a stage into forces and
   says what a viewer may do with an item. Measured Map on the M4 before any
   change, and corrected F9.
+- **2026-12-26.** Settled D9, checked the quiet M4 baseline and reproduced
+  the remote key collision.

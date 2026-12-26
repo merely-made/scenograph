@@ -147,6 +147,13 @@ area = "The stack"
 summary = "Map takes up incremental placement, fold corridors and reversible focus as part of the shared view move"
 draws_on = ["spatial-stability D1", "spatial-stability D2", "spatial-stability D3", "spatial-stability D4"]
 
+[decisions."shared-view D9"]
+title = "Collapsed summaries in Map (Mark, 2026-12-26)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "A collapsed Map summary moves as one body carrying its hidden members"
+draws_on = ["shared-view D8", "spatial-stability D4"]
+
 [decisions."spatial-stability D1"]
 title = "Scope in Scenograph (Mark, 2026-12-24)"
 source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
