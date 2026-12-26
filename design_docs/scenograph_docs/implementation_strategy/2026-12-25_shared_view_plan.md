@@ -1,8 +1,9 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-25.** D1 to D8 are settled. V1 to V3 and V5
-are built in `scenery`. Of V4, the `sceneshifter` adapter is built;
-`PhysicsBoard` still has its callers, and Map does not use the adapter yet.
+**Status: in progress, 2026-12-26.** D1 to D8 are settled. V1 to V3 and V5
+are built in `scenery`. Of V4, the `sceneshifter` adapter is built and repeats
+`PhysicsBoard` bit for bit; that type still has its callers, and Map does not
+use the adapter yet.
 V6 to V8 are open, and no application has moved. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
@@ -479,9 +480,13 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   first occurrence of a node, so Map cannot show one page twice today.
 - **F8.** Remote snapshots carry a source and an instance id and no occurrence
   id. Only `CompiledProjection` has occurrences.
-- **F9.** The large maps plan measured the default path at 10,000 pages as
-  5.9 ms at rest, 8.0 panning, 7.9 zooming and 10.0 selecting on the M4. The
-  default path has no slack while panning.
+- **F9.** On the M4 at 10,000 pages, the default path has taken 5.9 ms at rest,
+  8.0 panning, 7.9 zooming and 10.0 selecting (large maps receipts, 2026-12-23),
+  and 3.1, 3.3, 4.6 and 4.0 (2026-12-26, graphshell `ab1e70056`). Other work
+  shared the machine both times, and Cartography changed in between, so the gap
+  is unexplained. This finding first said that panning had no slack, which
+  rested on the first run alone. One run can be off by about double, so V6
+  compares runs taken back to back.
 - **F10.** Seiche keys bodies by `petgraph::stable_graph::NodeIndex`
   (`seiche-model/src/lib.rs`) and has no graph-kernel dependency.
 - **F11.** Run: the family cycle check on manifest copies of ten repositories
@@ -507,8 +512,8 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
 - **F17. A settle budget survives a change of law.** `Physics::settle` keeps the
   larger of the old and new remaining ticks, so a law that rests, set after one
   that never does, ran without end. A `Shifter` test showed it. `Shifter` now
-  halts before it settles. `PhysicsBoard` makes the same calls and was read,
-  not run.
+  halts before it settles. `PhysicsBoard` has the fault, now run: after Orbit,
+  Kinds, Flock or Sync it never rests under Springs, and a `Shifter` does.
 - **F18. A scene records only pinned holds.** `SceneTables` refuses an honoured
   hold of any kind but `Hold::Pinned`. A host that wants seeded or anchored
   bodies says so through `BodySource::hold` or `Roles`.
@@ -542,3 +547,8 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   following a line into the scene, so each checks the other. A card keeps its
   lift and its elevation in separate fields, and a caller chooses whether it
   stands on its lower edge or its middle.
+- **2026-12-26.** Compared a `Shifter` with `PhysicsBoard` over every law, and
+  they agree to the last bit. A `Shifter` knows no permissions, so a host asks
+  before it grabs: `scene_motion` in Cartography turns a stage into forces and
+  says what a viewer may do with an item. Measured Map on the M4 before any
+  change, and corrected F9.

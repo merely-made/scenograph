@@ -82,9 +82,35 @@ rapier optimised.
 | A sample from before a rebind or a removal is discarded | `a_sample_from_before_a_rebind_or_a_removal_is_discarded`, and across a worker `a_late_answer_from_a_worker_moves_nothing` |
 | Supplied keys repeat a layout | `supplied_keys_repeat_a_layout_whatever_order_the_scene_lists_items_in`. This is the adapter alone, not Map's recorded layouts |
 
+### A `Shifter` against `PhysicsBoard`
+
+2026-12-26, O-PC (Windows), debug profile, in `mere-cartography` with features
+`canvas,physics-engine`: `canvas::tests::shifter_matches_board`, 3 passed.
+
+- 23 items in four groups with 24 links, for 500 frames each. The 12 laws,
+  Springs with each of the 8 overlays, and one mix; each under the three roles,
+  with no axis, one axis and both axes encoded, with and without a drag: 378
+  runs. Every position and every answer to "still moving" is the same bits.
+- The menu the board advertises equals `scene_motion::scene_actions`.
+- Control: another law, and one missing link, are each reported as different.
+- F17: Springs set after each of the other 11 laws. The shifter rests after 359
+  frames every time. The board does after 7, and after Orbit, Kinds, Flock and
+  Sync it had not in 2,000.
+
+Commit graphshell `d09057756`. All of Cartography with those features: 811
+passed and 19 ignored in the library, 5 in `forme_region`. `cargo check` with
+default features, with `canvas`, with `canvas` for `wasm32-unknown-unknown`, and
+of `graphshell-host` finish. Other builds held the processor at 100%, and there
+`speed::fast_forward_on_the_canvas_stops_at_the_budget_and_reports_the_speed`
+failed most runs and `a_resting_map_reads_no_positions_and_wakes_for_a_command`
+failed one of two suite runs. Both compare with the clock or a worker. The 811
+are from the test process at high priority, where each also passed five times
+out of five alone.
+
+Not compared: items arriving or leaving, a pause, and the graphics device.
+
 Open in V4: `PhysicsBoard` still exists with its callers in `graphshell-host`,
-Woodshed and Turnstone, Map's recorded layouts have not run on the adapter, and
-no run compares a `Shifter` with a `PhysicsBoard`.
+Woodshed and Turnstone, and Map's recorded layouts have not run on the adapter.
 
 ## V5. Depth
 
@@ -111,3 +137,25 @@ no run compares a `Shifter` with a `PhysicsBoard`.
 
 Not run: a renderer on a graphics device. Isometer's terrain belongs to the
 depth plan and plugs into the same interface (D3).
+
+## V6. Map, before any change
+
+2026-12-26, iMac M4, graphshell `ab1e70056`, release profile, from `host`:
+`CARTOGRAPHY_SCALE_SIZES=1000,10000 cargo test --release -p mere-cartography
+--features canvas,physics-engine,gpu-nodes --lib -- --ignored --nocapture
+frame_cost_by_map_size`. One run. The load average was 19 as it ended, part of
+it from this build. Milliseconds at 10,000 pages, whole map in view, beside the
+large maps receipts of 2026-12-23, whose load fell from 25 to 8 with another
+build active.
+
+| step | default, 12-26 | default, 12-23 | GPU, 12-26 | GPU, 12-23 |
+| --- | --- | --- | --- | --- |
+| rest | 3.1 | 5.9 | 0.21 | 0.46 |
+| pan | 3.3 | 8.0 | 1.3 | 1.2 |
+| zoom | 4.6 | 7.9 | 0.68 | 0.75 |
+| select | 4.0 | 10.0 | 1.3 | 2.2 |
+
+An edit and its next frame, with about 300 pages in view: a new title 0.001 and
+0.30, a new page 0.51 and 0.83. The cause of the gap between the two days was
+not looked for. Full output on O-PC:
+`Code/testing/scenograph/2026-12-26-map-before/m4-frame-cost.txt`.
