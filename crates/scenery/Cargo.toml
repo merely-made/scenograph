@@ -17,6 +17,8 @@ default = ["focus", "paint"]
 focus = ["dep:scenomise"]
 # Painting a frame as `paint_list_api` commands.
 paint = ["dep:paint_list_api"]
+# Scenes on terrain: the interface a 3D renderer fills, and a height field that needs no device.
+spatial = []
 
 [dependencies]
 libm.workspace = true
@@ -37,6 +39,10 @@ skrifa = ">=0.50.0, <0.51.0"
 [[example]]
 name = "gallery"
 required-features = ["paint"]
+
+[[example]]
+name = "hill"
+required-features = ["spatial"]
 
 [lints]
 workspace = true

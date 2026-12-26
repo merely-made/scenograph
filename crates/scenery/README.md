@@ -26,10 +26,14 @@ epoch, and a click carries the stamp of the frame it was aimed at.
 | `gesture` | pointers, touch, wheel and keys as requests the host may drop, with every binding a setting |
 | `paint` | a frame as `paint_list_api` commands, back to front (feature `paint`, on by default) |
 | `focus` | reversible neighbourhood focus (feature `focus`, on by default) |
+| `spatial` | scenes on terrain: the interface a 3D renderer fills, cards with their elevation, and a height field that needs no device (feature `spatial`) |
 
 `cargo run -p scenery --example gallery -- <font.ttf> <picture.png>` paints
 every standard mark, a tilted view, and a scene inside a document inside a
 scene, with no window.
+
+`cargo run -p scenery --example hill --features spatial -- <picture.png>` turns
+the camera around a hill that hides a card.
 
 Without default features the crate needs only
 [`sceno`](https://crates.io/crates/sceno),

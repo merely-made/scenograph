@@ -195,6 +195,11 @@ impl Projector {
         )
     }
 
+    /// How far a ground point is toward the viewer once the ground is turned.
+    pub fn turned_down(&self, world: Vec2) -> f32 {
+        self.turned(world).1 as f32
+    }
+
     /// How near the viewer a ground point is, in whole world units.
     pub fn depth(&self, world: Vec2) -> i32 {
         self.turned(world).1.round() as i32

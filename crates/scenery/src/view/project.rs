@@ -171,6 +171,23 @@ impl SceneView {
         self.links = links;
     }
 
+    /// The map of a shown item to the screen if it stood upright on the plane, with no lift.
+    #[cfg(feature = "spatial")]
+    pub(crate) fn upright(
+        &self,
+        instance: sceno::InstanceId,
+        projector: &Projector,
+    ) -> Option<Affine2> {
+        let entry = self.entry(instance)?;
+        let placed = Affine2 {
+            translate: entry.geometry.ground,
+            ..entry.placed
+        };
+        let sizing = entry.geometry.sizing;
+        let map = screen_map(projector, &placed, 0.0, Stance::Upright, sizing);
+        map.is_usable().then_some(map)
+    }
+
     fn end_place(&self, end: LinkEnd) -> Option<EndPlace<'_>> {
         match end {
             LinkEnd::Item(instance) => {

@@ -17,6 +17,8 @@ pub mod order;
 pub mod paint;
 pub mod refs;
 pub mod slots;
+#[cfg(feature = "spatial")]
+pub mod spatial;
 pub mod view;
 
 #[cfg(test)]
