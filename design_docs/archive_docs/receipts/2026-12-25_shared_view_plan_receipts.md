@@ -63,3 +63,51 @@ two together do.
 Not run: the handler inside a real browser or a real window, which needs a
 consumer (V6 to V8). That the defaults match Map rests on reading Map's code
 until Map runs on them.
+
+## V4. Motion: the adapter
+
+2026-12-25, O-PC (Windows), stable toolchain, debug profile with Seiche and
+rapier optimised.
+
+- `cargo test -p sceneshifter`: 15 passed. The same 15 as `wasm32-wasip1` under
+  Node 24: 15 passed.
+- `cargo clippy -p sceneshifter --all-targets`: no warnings.
+- `cargo check -p sceneshifter` for `wasm32-unknown-unknown`, and for
+  `wasm32-wasip2` without default features: both finish.
+
+| Condition | Test in `sceneshifter` |
+| --- | --- |
+| Seiche on and off keeps ids, targets and authored places | `motion_is_an_overlay` |
+| Pin, release, pause and restore follow the role | `each_role_says_where_a_body_ends`, `a_dropped_body_goes_where_its_role_says_and_nothing_is_saved`, `a_hold_the_scene_was_solved_with_is_the_bodys_role` |
+| A sample from before a rebind or a removal is discarded | `a_sample_from_before_a_rebind_or_a_removal_is_discarded`, and across a worker `a_late_answer_from_a_worker_moves_nothing` |
+| Supplied keys repeat a layout | `supplied_keys_repeat_a_layout_whatever_order_the_scene_lists_items_in`. This is the adapter alone, not Map's recorded layouts |
+
+Open in V4: `PhysicsBoard` still exists with its callers in `graphshell-host`,
+Woodshed and Turnstone, Map's recorded layouts have not run on the adapter, and
+no run compares a `Shifter` with a `PhysicsBoard`.
+
+## V5. Depth
+
+2026-12-25, O-PC (Windows), stable toolchain, debug profile.
+
+- `cargo test -p scenery --features spatial`: 121 passed. With default features:
+  114 passed. With `spatial` and nothing else: 107 passed. The 121 as
+  `wasm32-wasip1` under Node 24: 121 passed.
+- `cargo check -p scenery` for `wasm32-unknown-unknown` with `spatial`, and for
+  `wasm32-wasip2` without default features: both finish.
+- Picture: `Code/testing/scenograph/2026-12-25-shared-view/hill.png` on O-PC,
+  from the `hill` example. Five cards around a hill at four turns of the
+  camera, with a mark on the red card's middle that is green where a click
+  there selects it and black where it does not.
+
+| Condition | Test |
+| --- | --- |
+| Flat and tilted picks agree with what is painted | `hit::tests::the_pick_is_the_last_item_painted_in_a_thousand_scenes` (V1), `paint::tests::seen::a_click_reaches_what_the_screen_shows_at_every_density` (V2) |
+| Spatial picks agree with what is painted | `spatial::tests::a_pick_names_what_the_picture_shows`: 12 seeded scenes on rolling ground, over 200,000 pixels. Pixels beside an edge are left out |
+| A raised card in a tilted view is clicked where it shows | `spatial::tests::a_raised_card_in_a_tilted_view_is_clicked_where_it_shows` |
+| A hill hides a card, a click there gives the ground, and the card answers after the camera turns | `spatial::tests::a_hill_hides_a_card_until_the_camera_turns` |
+| A partly covered card answers only where it shows | `spatial::tests::a_partly_covered_card_answers_only_where_it_shows` |
+| Lift and elevation stay separate | `spatial::tests::lift_and_elevation_stay_apart` |
+
+Not run: a renderer on a graphics device. Isometer's terrain belongs to the
+depth plan and plugs into the same interface (D3).

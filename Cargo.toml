@@ -22,6 +22,7 @@ authors = ["Mark AB (markik)"]
 curation = { package = "mere-curation", version = ">=0.1.2", path = "crates/curation" }
 sceno = { version = ">=0.1.1", path = "crates/sceno" }
 sceno-backdrops = { version = ">=0.1.1", path = "crates/sceno-backdrops" }
+scenery = { version = ">=0.0.2", path = "crates/scenery", default-features = false }
 scenograph = { version = ">=0.1.1", path = "crates/scenograph" }
 scenomise = { version = ">=0.1.1", path = "crates/scenomise" }
 scenotime = { version = ">=0.2.0", path = "crates/scenotime" }
@@ -29,6 +30,7 @@ scenotime = { version = ">=0.2.0", path = "crates/scenotime" }
 paint_list_api = { version = ">=0.2.0", git = "https://github.com/merely-made/netrender.git", branch = "main" }
 paint_list_render = { version = ">=0.3.0", git = "https://github.com/merely-made/netrender.git", branch = "main" }
 netrender = { version = ">=0.3.0", git = "https://github.com/merely-made/netrender.git", branch = "main", default-features = false }
+seiche = { version = ">=0.0.6", git = "https://github.com/merely-made/seiche.git", branch = "main", default-features = false }
 script-engine-api = { version = ">=0.1.0", git = "https://github.com/merely-made/genet.git", branch = "main" }
 libm = { version = "0.2", default-features = false }
 serde = { version = "1", features = ["derive"] }
@@ -44,3 +46,14 @@ missing_panics_doc = "warn"
 missing_safety_doc = "warn"
 undocumented_unsafe_blocks = "warn"
 too_many_lines = "warn"
+
+[profile.dev.package.seiche]
+opt-level = 3
+[profile.dev.package.rapier2d]
+opt-level = 3
+[profile.dev.package.parry2d]
+opt-level = 3
+[profile.dev.package.nalgebra]
+opt-level = 3
+[profile.dev.package.simba]
+opt-level = 3

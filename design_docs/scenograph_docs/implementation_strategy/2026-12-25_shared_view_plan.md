@@ -1,8 +1,9 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-25.** D1 to D8 are settled. V1 to V3 are built
-in `scenery`. V4 to V8 are not, `sceneshifter` is empty, and no application has
-moved. Evidence is in the
+**Status: in progress, 2026-12-25.** D1 to D8 are settled. V1 to V3 and V5
+are built in `scenery`. Of V4, the `sceneshifter` adapter is built;
+`PhysicsBoard` still has its callers, and Map does not use the adapter yet.
+V6 to V8 are open, and no application has moved. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -503,6 +504,14 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   script gave other numbers as WebAssembly than on Windows. `f32::hypot` comes
   from each platform's own library. `scenery` now takes a square root in f64,
   which is exact everywhere, and the script agrees to the last bit.
+- **F17. A settle budget survives a change of law.** `Physics::settle` keeps the
+  larger of the old and new remaining ticks, so a law that rests, set after one
+  that never does, ran without end. A `Shifter` test showed it. `Shifter` now
+  halts before it settles. `PhysicsBoard` makes the same calls and was read,
+  not run.
+- **F18. A scene records only pinned holds.** `SceneTables` refuses an honoured
+  hold of any kind but `Hold::Pinned`. A host that wants seeded or anchored
+  bodies says so through `BodySource::hold` or `Roles`.
 
 ## Progress
 
@@ -523,3 +532,13 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   the setting that keeps Map's link pictures leaves that as Map has it. The
   gesture bindings were read from Map's code and are checked against Map's own
   tests in V6.
+- **2026-12-25.** Built the V4 adapter. An item's role comes from its own
+  setting, then the hold it was solved with, then its group, then the default.
+  The members of a fold shown as a summary ride on the fold's one body, where
+  Map today gives each member a body, so Map's recorded layouts decide whether
+  that needs a setting. A held body is reported at the pointer at once. Assigned
+  keys are never used twice.
+- **2026-12-25.** Built V5. `HeightField` draws by filling faces and picks by
+  following a line into the scene, so each checks the other. A card keeps its
+  lift and its elevation in separate fields, and a caller chooses whether it
+  stands on its lower edge or its middle.

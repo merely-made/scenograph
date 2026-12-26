@@ -11,5 +11,20 @@ readme = "README.md"
 keywords = ["projection", "scene", "graph", "visualization"]
 categories = ["visualization"]
 
+[features]
+default = ["engine"]
+# Seiche's own simulation in this process. Without it a shifter needs a transport to one.
+engine = ["seiche/engine"]
+# The simulation on a thread of its own.
+actor = ["engine", "seiche/actor"]
+
+[dependencies]
+euclid = "0.22"
+sceno.workspace = true
+scenery.workspace = true
+scenotime.workspace = true
+seiche.workspace = true
+serde.workspace = true
+
 [lints]
 workspace = true
