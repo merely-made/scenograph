@@ -25,6 +25,7 @@ impl Font {
             key: FontInstanceKey::default(),
             data: Arc::clone(&data),
             index: 0,
+            axes: Vec::new(),
         };
         let resources = Arc::new(Resources {
             fonts: vec![font],
