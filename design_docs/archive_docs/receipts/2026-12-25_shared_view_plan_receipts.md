@@ -190,7 +190,9 @@ Logs under `Code/testing/scenograph/2026-12-26-callers/`:
 
 - `old-cart.txt`: `cargo test -j 3 -p mere-cartography --features canvas,physics-engine --lib -- a_nearer_body lifted_billboard_center board_law_positions --nocapture`.
   The nearer body took the click but painted at index 3, the farther red
-  face at 13 (F3, direct paint with zero seats). The described centre was
+  face at 13 (F3). The requested zero seats are clamped to one by
+  `set_max_dom_gnodes`; this was a seated face over a direct body. The
+  described centre was
   (281.98657, 280.1472), the painted and picked one (281.98657, 160.14719)
   (F4). The third test passed and recorded all twelve laws' position
   digests on Windows, 23 cards for 500 frames per law.
@@ -212,3 +214,60 @@ Logs in the same callers folder: `unit.txt`, `shared.txt` and `shared2.txt`.
 The first suite could not compile the gallery: the local Netrender resolution
 `e9620da7` lacked `FontResource.axes`. Refreshing `paint_list_api` from the
 declared main branch gave `5296b447` and the suite passed unchanged.
+
+### 2026-12-26, V4 caller work in the O-PC checkout
+
+These runs are worktree evidence, not a consumer release. The Graphshell
+base was `569f0a6d3` with concurrent edits. Logs are under
+`Code/testing/scenograph/2026-12-26-callers`.
+
+- `cart1.txt` and `probe.txt`: caught the fixed-size conversion and the
+  seated/direct overlap (F23, F25). The former uses screen sizing now.
+  Direct cards beyond the frontmost seat paint after that seat's face.
+  This does not order multiple overlapping seats or the GPU tier (D5).
+- `cart3.txt` and `board4.txt` could not compile Mere `ed1c6a28` with
+  the older Oxigraph `3dee8937` after a concurrent resolution change.
+  Refreshed the existing branch with `cargo update --offline -p oxrdf`
+  in `host` to `79284b73`.
+- `cart4.txt`: `cargo test --offline -j 3 -p mere-cartography --features canvas,physics-engine --no-fail-fast`
+  with three test threads. 813 library passes, one speed budget failure
+  (frame 16: 3.587 ms against 2.0096 plus 1.2093), 19 ignored. All five
+  `forme_region` integration tests passed. The three other integration
+  targets had zero tests under these features. Rustdoc reported E0463 for
+  seven dependencies.
+- `cart4-high.txt`: repeated the entire same library executable at High
+  priority with four test threads. 814 passed, 19 ignored. Includes F3
+  (one seated and one direct body), F4, paused grabs, stale samples after
+  reusing a card name, the twelve 500-frame Windows records, and all 30
+  supplied-key strategy hashes on the two fixtures. Those hashes check
+  solved targets and the supplied key mapping in reverse insertion order;
+  they do not exercise Map's runtime movement or D9.
+- `board2.txt` is excluded: another commit's hook hid the tracked edits
+  during the test, leaving 15 old tests. `board3.txt` ran 20. Nested card
+  and summary placement, disjoint item and fold keys, clicks, keyboard,
+  motion and cancel passed. D2 correctly rejected a duplicate source;
+  the test expected it to be unique (F24). The revised control distinguishes
+  ambiguity on each side from an unambiguous reorder.
+- `board7.txt`: after graphshell `136594fdf`, from `host`, `cargo test --offline -j 3 -p graphshell-host --features board --lib -- board::`.
+  All 20 passed, including the five new tests and the D2 positive and
+  negative controls. The paint/pick/semantic comparison changed viewport
+  dimensions, rejected +3 px and stale frames and used the library's
+  keyboard input. It is not native and web device-scale parity. The client
+  still has to route input. `board5.txt` and `board6.txt` likewise ran only
+  15 tests (F26); `board1.txt` was a compile failure.
+- `gpu2.txt`: `cargo test -j 3 --offline -p mere-cartography --features canvas,gpu --test physics_device -- --nocapture --test-threads=1`.
+  NVIDIA GeForce RTX 4060 Laptop GPU. The card Shifter used the device
+  for 48 of 60 steps and reported zero mismatches or failures. The
+  offloaded Canvas saw zero replies before its deadline. `gpu-high.txt`
+  reran the same three tests at High priority: 3 passed, the offloaded
+  Canvas saw 70 and 78 replies, and the card Shifter used 49 device steps,
+  11 CPU steps, zero failures and zero mismatches. The earlier `gpu.txt`
+  was the old implementation during a hook and is not counted.
+- `docs.txt`: with the refreshed checkout, `cargo test --offline -j 3 -p mere-cartography --features canvas,physics-engine --doc`
+  passed the separate rustdoc compilation (zero examples). This supersedes
+  the earlier missing-crate result, not the earlier timing failure.
+
+Graphshell `ce224b0b7` publishes only the independent F4 reader correction
+and regression assertion. The caller replacement has not been pushed: Turnstone and Woodshed must
+build against it together with their view changes. The tests above do not
+establish a V6 after measurement, V7 application delivery or V8 host parity.

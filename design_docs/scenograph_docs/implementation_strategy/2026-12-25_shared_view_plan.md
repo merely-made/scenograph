@@ -1,10 +1,10 @@
 # The shared view: scenery and sceneshifter
 
 **Status: in progress, 2026-12-26.** D1 to D10 are settled. V1 to V3 and V5
-are built in `scenery`. Of V4, the `sceneshifter` adapter is built and repeats
-`PhysicsBoard` bit for bit; that type still has its callers, and Map does not
-use the adapter yet.
-V6 to V8 are open, and no application has moved. Evidence is in the
+are built in `scenery`. The V4 adapter reproduced the old board's motion.
+Caller replacements in Graphshell, Turnstone and Woodshed are in progress,
+not released together. V6 to V8 remain open, including Map occurrence
+identity, the other applications and host parity. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -549,6 +549,23 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   8 in thousandths and Knot to 0.25 through 4. Anchoring the requested
   factor before applying the host's limit would still move the target (D10).
 
+- **F23 (2026-12-26).** Map's `set_max_dom_gnodes(0)` sets one seat, so
+  F3 reproduced a seated face over a direct body, not two direct cards.
+  Treating all faces as a final pass over a single document does not
+  preserve depth. A body between overlapping seats still needs D5.
+- **F24 (2026-12-26).** Graphshell's `LiveEndpoint::append_titled`
+  interns `card:0` on every append. Two cards from it cannot carry focus
+  into a new epoch under D2. The unique-source control must explicitly
+  give the second card another source.
+- **F25 (2026-12-26).** Converting a fixed card to world units and back
+  changed a 120 px width to 120.00001. Screen sizing takes the accepted
+  card dimensions directly.
+
+- **F26 (2026-12-26).** A concurrent commit hook temporarily removed
+  unstaged tracked edits during three Graphshell board runs. All reported
+  15 passes, omitting the five new board tests. Count a caller
+  run only when its specific test names are present.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -590,3 +607,17 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   leaf pixels, with the camera above it as in F15. Added `unit` in
   `scenery` and checked the shared crates and bare wasm builds. The
   application changes are not yet qualified.
+- **2026-12-26.** In the shared checkout the new card adapter binds the
+  mounted tables or projects local card lists. Replaced Cartography's rest
+  tracker and recorded the old Windows laws as tests. The twelve digests
+  and thirty supplied-key strategy hashes match. F3's seated/direct case
+  and F4 pass; the general D5 and D1 changes remain open. The F5 and F6
+  controls exercise the host library, not the Turnstone browser.
+- **2026-12-26.** The revised host suite passed 20 board tests and
+  the GPU test exercised the card Shifter. Local consumer edits cover
+  Turnstone's practice and product fits, the Woodshed overview, swatch
+  projection and wheel anchors, world viewer, scene leaf, recipe and
+  ambient scenes. Those edits are unqualified. The breaking caller swap
+  stays local pending consumer builds. The independent F4 reader fix
+  landed in graphshell `ce224b0b7`. Mere-view still has its hidden
+  canvas. V8 requires actual device-scale runs on both hosts.
