@@ -566,6 +566,20 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   15 passes, omitting the five new board tests. Count a caller
   run only when its specific test names are present.
 
+- **F27 (2026-12-26).** Turnstone builds `ports/graphshell/src/web.rs` in
+  the separate `ports/graphshell/web` workspace. Checking the port library
+  with its `web` feature misses practice, the product projection and remote
+  input. The two manifests have distinct dependency lists.
+- **F28 (2026-12-26).** A second sample between a pointer move and its
+  release can invalidate the stamp of the picture still on screen. Card
+  input must read the displayed frame; the next presentation or a replaced
+  binding retires it. A wrong viewport must not itself replace that frame.
+- **F29 (2026-12-26).** The eight swatch repositories in the engine
+  inventory are Cambium, Cleromancy, Graphshell, Isocosm, Knot-editor,
+  Retinue, Turnstone and Woodshed. Include the `graph_canvas_swatch`
+  variants when looking for them. Signalman's network view matches
+  `Zoom` directly and accepts 0.5 through 3.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -621,3 +635,9 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   stays local pending consumer builds. The independent F4 reader fix
   landed in graphshell `ce224b0b7`. Mere-view still has its hidden
   canvas. V8 requires actual device-scale runs on both hosts.
+- **2026-12-26.** Wired Turnstone's remote producer and capture listener
+  to the displayed board, including keyboard traversal, pointer capture
+  loss and a camera relative to the board fit. The web package compiled in
+  the paired checkout. Practice sizing and cancel handling changed again
+  after that check. Neither a compiler check nor the board library tests
+  exercise the browser event loop. Checked the swatch inventory (F29).

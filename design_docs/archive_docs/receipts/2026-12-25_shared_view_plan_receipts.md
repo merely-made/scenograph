@@ -271,3 +271,30 @@ Graphshell `ce224b0b7` publishes only the independent F4 reader correction
 and regression assertion. The caller replacement has not been pushed: Turnstone and Woodshed must
 build against it together with their view changes. The tests above do not
 establish a V6 after measurement, V7 application delivery or V8 host parity.
+
+### 2026-12-26, paired caller builds on O-PC
+
+Local Cargo configuration under `Code/testing/scenograph/2026-12-26-callers`
+patches the git sources of Graphshell and Cambium to their matching working
+packages, not the Scenograph packages. The Git branch dependencies remain
+in the manifests. Graphshell base `98a90886e`, Cambium `9a958ff7`, Turnstone
+`d62fd2fc`, Woodshed `8d59b191`, with concurrent changes. The eight swatch
+repositories were found by searching Rust callers, including
+`GraphCanvasSwatch` and `graph_canvas_swatch`, in the engine inventory.
+
+- `tw1.txt`: from Turnstone with `--config <callers>/turnstone.toml`,
+  `cargo check --offline -j 3 -p graphshell --target wasm32-unknown-unknown --no-default-features --features web` passed. This builds the port, not the app.
+- `tw2.txt`, `tw3.txt`: from `turnstone/ports/graphshell/web` with
+  `--config <callers>/web.toml`,
+  `cargo check --offline -j 3 -p graphshell-web --target wasm32-unknown-unknown --features remote-cards-receipt`.
+  First failed on three missing `blake3` references in concurrent
+  `document_parts/accessible.rs`. The parent manifest acquired the wasm
+  dependency during that work. The repeat compiled the web application
+  including the remote input path. This predates the last practice control
+  changes. Neither run launched a browser.
+- `w1.txt`: updating just `sceno` on Woodshed's older resolution failed:
+  Cambium `ac9cf4cc` requested the removed `scenomise/authoring` feature.
+  Resolving the pair together with `cargo update --offline --config <callers>/woodshed.toml`
+  succeeded. Both application locks at the paired check contained one copy
+  each of sceno, scenotime, scenograph, scenomise, scenery and sceneshifter
+  from Scenograph `eb7f617`.
