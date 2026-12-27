@@ -19,6 +19,7 @@ pub mod refs;
 pub mod slots;
 #[cfg(feature = "spatial")]
 pub mod spatial;
+pub mod unit;
 pub mod view;
 
 #[cfg(test)]

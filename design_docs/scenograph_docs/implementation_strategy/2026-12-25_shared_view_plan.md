@@ -1,6 +1,6 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-26.** D1 to D9 are settled. V1 to V3 and V5
+**Status: in progress, 2026-12-26.** D1 to D10 are settled. V1 to V3 and V5
 are built in `scenery`. Of V4, the `sceneshifter` adapter is built and repeats
 `PhysicsBoard` bit for bit; that type still has its callers, and Map does not
 use the adapter yet.
@@ -97,6 +97,14 @@ is the option as it was shown.
 
   Links: area The stack · draws on shared-view D8, spatial-stability D4 · summary A collapsed Map summary moves as one body carrying its hidden members
 
+- **D10. Swatch wheel anchor (Mark, 2026-12-26).** Refines D6 and D7.
+  “Include the anchor in Zoom (Recommended). Update matching callers and have
+  each host apply its limits with scenery’s shared camera.” The anchor is in
+  the swatch's inner frame, before pan and zoom. The host passes the zoom it
+  accepted, including any rounding, to the shared camera.
+
+  Links: area The stack · draws on shared-view D6, shared-view D7 · summary Swatch Zoom carries the pointer anchor and each host applies its accepted zoom with the shared camera
+
 ### Settled from standing rules, open to rejection
 
 These were not asked. Each follows a rule already on record.
@@ -117,6 +125,7 @@ These were not asked. Each follows a rule already on record.
 | --- | --- | --- |
 | `camera` | `Camera`, projection and inverse, zoom about a point, pan, orbit, glide, limits, `SavedView` | always |
 | `fit` | `FitSettings`, presets, `fit` | always |
+| `unit` | World-space centres, fractional coordinates and the two-axis leaf under a camera | always |
 | `geometry` | One projected record per item, ground and upright | always |
 | `order` | `StackRule`, `StackKey` | always |
 | `cull` | Visible instances for a viewport | always |
@@ -460,7 +469,7 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
 ## Findings
 
 All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
-74f5ff31, except where a run is named. Defects were read, not reproduced.
+74f5ff31, except where a run is named. F3 to F6 were reproduced on 2026-12-26 (F20 and F21).
 
 - **F1.** 152 of Cartography's 285 Rust files name `NodeKey`. Paint, picking
   and camera code mostly use it as an opaque id. The graph enters through the
@@ -531,6 +540,15 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
 - **F20 (2026-12-26).** Reproduced F6 in the remote reader's key expression.
   A summary's row number can be an ordinary item's id even in a two-card view.
 
+- **F21 (2026-12-26).** Reproduced F3 to F5 before changing the paths.
+  A face was painted ten commands after the nearer body that took the click.
+  The reader missed the lifted centre by 120 px. A card under a translated
+  parent missed by the parent's full (100, 50) offset.
+- **F22 (2026-12-26).** The swatch's default wheel handler discarded the
+  pointer. Woodshed limits zoom to 0.25 through 8, Cleromancy to 0.1 through
+  8 in thousandths and Knot to 0.25 through 4. Anchoring the requested
+  factor before applying the host's limit would still move the target (D10).
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -567,3 +585,8 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   change, and corrected F9.
 - **2026-12-26.** Settled D9, checked the quiet M4 baseline and reproduced
   the remote key collision.
+- **2026-12-26.** Reproduced F3 to F5, recorded the old card positions for
+  all twelve laws and settled D10. The swatch's two-axis projection uses
+  leaf pixels, with the camera above it as in F15. Added `unit` in
+  `scenery` and checked the shared crates and bare wasm builds. The
+  application changes are not yet qualified.

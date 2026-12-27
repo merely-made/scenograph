@@ -157,7 +157,8 @@ pub fn place_labels(
     placed
 }
 
-fn label_rect(wish: &LabelWish, side: LabelSide, view: Size2, inside: bool) -> Rect {
+/// Position a single label when the host supplies the candidate order and obstacles.
+pub fn label_rect(wish: &LabelWish, side: LabelSide, view: Size2, inside: bool) -> Rect {
     let centre = centre_of(wish.body);
     let far = far_corner(wish.body);
     let Size2 { w, h } = wish.text;

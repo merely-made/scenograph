@@ -182,3 +182,33 @@ O-PC, Turnstone `58b86b71`. Compiled the key expression extracted from
 `web_tree/remote.rs::board_semantics` with rustc, edition 2024. For visible
 ids `["1", "fold:0"]` it emitted `[1, 1]` and failed the uniqueness assertion
 (F6). This exercises the mapper, not a browser.
+
+### 2026-12-26, Map and remote board before migration
+
+O-PC, graphshell `17a439675` with the new assertions, from `host/`.
+Logs under `Code/testing/scenograph/2026-12-26-callers/`:
+
+- `old-cart.txt`: `cargo test -j 3 -p mere-cartography --features canvas,physics-engine --lib -- a_nearer_body lifted_billboard_center board_law_positions --nocapture`.
+  The nearer body took the click but painted at index 3, the farther red
+  face at 13 (F3, direct paint with zero seats). The described centre was
+  (281.98657, 280.1472), the painted and picked one (281.98657, 160.14719)
+  (F4). The third test passed and recorded all twelve laws' position
+  digests on Windows, 23 cards for 500 frames per law.
+- `baseline.txt`: `cargo test -j 3 -p graphshell-host --features board --lib -- nested_space_places --nocapture`.
+  The card was at (10, 20), not (110, 70) under the translated space (F5).
+  That first assertion stopped the test before the fold check.
+
+### 2026-12-26, shared leaf coordinates
+
+O-PC, `cargo test --offline -p scenery -p sceneshifter -j 3 --features scenery/spatial --no-fail-fast`:
+124 Scenery and 15 Sceneshifter tests passed. The three new tests cover
+a panned non-square leaf with anchored zoom, a flat axis and empty input,
+and an off-centre polygon with two ancestors, scale and singular-transform
+rejection. `cargo check --offline -p scenery --no-default-features` passed
+for `wasm32-unknown-unknown` and `wasm32-wasip2`. These are compile checks,
+not host parity.
+
+Logs in the same callers folder: `unit.txt`, `shared.txt` and `shared2.txt`.
+The first suite could not compile the gallery: the local Netrender resolution
+`e9620da7` lacked `FontResource.axes`. Refreshing `paint_list_api` from the
+declared main branch gave `5296b447` and the suite passed unchanged.
