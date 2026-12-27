@@ -69,7 +69,7 @@ impl UnitFrame {
             if span <= f32::EPSILON || !span.is_finite() || !value.is_finite() || !low.is_finite() {
                 return 0.5;
             }
-            self.inset + (1.0 - 2.0 * self.inset) * (value - low) / span
+            self.inset + (value - low) / span * (1.0 - 2.0 * self.inset)
         };
         let Rect { origin, size } = self.bounds;
         Vec2::new(axis(at.x, origin.x, size.w), axis(at.y, origin.y, size.h))
@@ -125,6 +125,68 @@ impl Leaf {
         let p = camera.to_world(at);
         let axis = |v: f32, span: f32| if span > 0.0 { v / span } else { 0.5 };
         Vec2::new(axis(p.x, self.inner.w), axis(p.y, self.inner.h))
+    }
+}
+
+/// A measured circular target in leaf pixels. Radii may differ per occurrence.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Disc {
+    pub centre: Vec2,
+    pub radius: f32,
+}
+
+/// Part coincident targets in stable input order. This works in the two-axis
+/// leaf, not scene space: changing the viewport changes available clearance.
+/// The inset constrains centres. An overfull leaf may still have overlaps
+/// after the caller's pass budget runs out.
+pub fn part_discs(discs: &mut [Disc], size: Size2, inset: f32, passes: usize) {
+    let inset = if inset.is_finite() {
+        inset.clamp(0., 0.5)
+    } else {
+        0.
+    };
+    const GOLDEN_ANGLE: f32 = 2.399_963;
+    let (left, right) = (size.w * inset, size.w * (1.0 - inset));
+    let (top, bottom) = (size.h * inset, size.h * (1.0 - inset));
+    let inside = |disc: &mut Disc| {
+        disc.centre.x = disc.centre.x.clamp(left, right.max(left));
+        disc.centre.y = disc.centre.y.clamp(top, bottom.max(top));
+    };
+    for _ in 0..passes {
+        let mut moved = false;
+        for i in 0..discs.len() {
+            for j in (i + 1)..discs.len() {
+                let (dx, dy) = (
+                    discs[j].centre.x - discs[i].centre.x,
+                    discs[j].centre.y - discs[i].centre.y,
+                );
+                let distance = (dx * dx + dy * dy).sqrt();
+                let separation = discs[i].radius.max(0.) + discs[j].radius.max(0.);
+                if distance >= separation {
+                    continue;
+                }
+                let (ux, uy) = if distance > 0.01 {
+                    (dx / distance, dy / distance)
+                } else {
+                    let angle = j as f32 * GOLDEN_ANGLE;
+                    (angle.cos(), angle.sin())
+                };
+                let push = (separation - distance) / 2.0 + 0.25;
+                discs[i].centre.x -= ux * push;
+                discs[i].centre.y -= uy * push;
+                discs[j].centre.x += ux * push;
+                discs[j].centre.y += uy * push;
+                inside(&mut discs[i]);
+                inside(&mut discs[j]);
+                moved = true;
+            }
+        }
+        if !moved {
+            break;
+        }
+    }
+    for point in discs {
+        inside(point);
     }
 }
 
@@ -191,6 +253,25 @@ mod tests {
         let rebuilt = leaf.camera(leaf.pan_of(camera), camera.zoom);
         let back = frame.unproject(leaf.unit_at(rebuilt, screen));
         assert!((back.x - at.x).abs() < 0.001 && (back.y - at.y).abs() < 0.001);
+    }
+
+    #[test]
+    fn measured_targets_are_parted_in_pixels_within_the_leaf() {
+        let at = Vec2::new(80., 60.);
+        let mut discs = [12., 32., 8.].map(|radius| Disc { centre: at, radius });
+        let mut again = discs;
+        for targets in [&mut discs, &mut again] {
+            part_discs(targets, Size2::new(160., 120.), 0.1, 96);
+        }
+        assert_eq!(discs, again);
+        for (i, d) in discs.iter().enumerate() {
+            assert!((16.0..=144.0).contains(&d.centre.x));
+            assert!((12.0..=108.0).contains(&d.centre.y));
+            for other in &discs[..i] {
+                let (x, y) = (d.centre.x - other.centre.x, d.centre.y - other.centre.y);
+                assert!(x.hypot(y) >= d.radius + other.radius);
+            }
+        }
     }
 
     #[test]
