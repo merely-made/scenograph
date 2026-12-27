@@ -66,3 +66,21 @@ fn a_nested_space_decides_where_home_is() {
     shifter.bind(SceneEpoch(1), &tables(scene), &SceneBodies);
     assert!(near(at(&shifter, 1), Vec2::new(120.0, 210.0), 0.01));
 }
+
+#[test]
+fn a_host_with_a_running_controller_gets_the_same_riders_and_supplies_its_keys() {
+    let tables = folded(StandIn::Summary { label: None });
+    let keys = Keys::Supplied(Box::new(|body| match body {
+        BodyId::Item(id) => NodeKey::new(id.0 as usize + 10),
+        BodyId::Fold(_) => NodeKey::new(31),
+    }));
+    let bodies = Bodies::from_tables(&tables, keys, &SceneBodies);
+    assert_eq!(bodies.len(), 2);
+    assert_eq!(bodies.links(), [(NodeKey::new(10), NodeKey::new(31))]);
+    let mut shifter = Shifter::default();
+    shifter.bind(SceneEpoch(1), &tables, &SceneBodies);
+    for i in 0..4 {
+        let id = InstanceId(i);
+        assert_eq!(bodies.carrier(id), shifter.bodies().carrier(id));
+    }
+}

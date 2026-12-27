@@ -103,6 +103,14 @@ impl Bodies {
         }
     }
 
+    /// Read the same bodies, riders and routed links for a host that already
+    /// owns a running Seiche controller. Does not start a second simulation.
+    pub fn from_tables(tables: &SceneTables, keys: Keys, source: &dyn BodySource) -> Self {
+        let mut bodies = Self::new(keys);
+        bodies.read(tables, source);
+        bodies
+    }
+
     pub fn len(&self) -> usize {
         self.held.len()
     }
