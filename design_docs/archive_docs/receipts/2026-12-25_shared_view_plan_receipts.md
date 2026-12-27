@@ -314,3 +314,134 @@ repositories were found by searching Rust callers, including
   local Cartography had compiled with `CardMotion`. E0432 in board.rs.
 - `shared3.txt`, O-PC, `cargo test --offline -j 3 -p scenery --features spatial -p sceneshifter --lib`.
   With comparable `UnitFrame`: 124 and 15 passed respectively.
+
+### 2026-12-27, displayed frame and paired consumer gates on O-PC
+
+Logs and local configs remain in `Code/testing/scenograph/2026-12-26-callers`.
+Commands used `--offline -j 3`. The configs below apply only to these checks.
+The active checkouts contained other work; the counts below are executed
+tests, not a claim about entire applications.
+
+- `board9.txt`, Graphshell host, `cargo test -p graphshell-host --features board --lib -- board::`:
+  22 passed, 26 filtered. Includes
+  `a_release_between_paints_uses_the_displayed_frame_and_a_replaced_scope_does_not`
+  and `converting_a_wheel_request_to_a_board_fit_preserves_the_pointer_anchor`.
+- `tw4.txt`, repeated the `tw3` application command with `web.toml` after
+  the practice sizing and cancellation changes. Passed. Still a wasm
+  compile, not a capture.
+- `tn1.txt`, Turnstone root,
+  `cargo test --config <callers>/turnstone.toml -p graphshell --lib -- canvas_reader::`.
+  Concurrent sync edits in Graphshell expected `shared_keys` and
+  `PassSharedKey` not present in the git dependency. A guarded source
+  also changed during the build. Exclude this run.
+- `tn2.txt`, same command with `native-pair.toml` (also matches local
+  Mere, including Pandect). 13 passed, 288 filtered, including local
+  board drag and pin, rejection after replacement and survival of an
+  unrelated edit. This is a native library run with working sources,
+  not a test of the published branches.
+- `cam1.txt`, Cambium, `cargo test -p cambium --lib graph_canvas` and
+  `cargo test -p sprigging --lib`: 23 and 74 passed, respectively.
+- `cl1.txt`, Cleromancy, `cargo test --config <callers>/cleromancy-swatch.toml --no-default-features --lib -- ambient`:
+  one passed, 158 filtered. The test exercises the actual rounded zoom.
+- `k1.txt`, Knot-editor, `cargo test --config <callers>/knot-editor-swatch.toml -p knot-desktop --lib -- composition::recipe::scene`:
+  16 passed, 381 filtered. Includes the accepted zoom and the distinct
+  behaviour of named controls.
+- `r1.txt`, from Retinue's `apps/signalman-desktop`,
+  `cargo test --config <callers>/signalman-desktop.toml -p signalman-desktop --test network_face`:
+  six passed, two failed, also with one test thread (`r1-serial.txt`).
+  Wheel limits passed. The two failures involved pin on press and selection
+  at the end of an outside drag.
+- `r2.txt`, `r3.txt`, `r4.txt` with diagnostics, `-- --nocapture --test-threads=1`:
+  the mark was at (508.10526, 910), 44 by 44, outside the 1100 by 900
+  view. Once scrolled in, the captured node was the same one that had
+  the semantic target. An outside release sent Down, Move and Up without
+  Activate. F31. `r4` passed after the changes.
+- `r5.txt`, repeated the original command without tracing, with capture
+  and cancellation assertions. Eight passed, including the off-centre
+  anchor at both clamps. This is a native host harness, not a window
+  capture or device-scale measurement.
+
+### 2026-12-27, publication and branch checks on O-PC
+
+- Graphshell `bed9b4b96` (`gc1.txt`) passed the normal hooks. A concurrent
+  documentation change interrupted the first push. A normal retry succeeded
+  (`graphshell-published.txt`, `graphshell-pushed.txt`).
+- Before publication, resolved the four Zoom hosts against the exact
+  local Cambium main commit `cf1a8085` in an isolated offline Cargo home,
+  using the declared git source. The normal commit hooks ran. See
+  `cambium-land.txt`, `cc1.txt`, `kc1.txt`, `wc3.txt` and `rc1.txt`.
+  The first two Woodshed commits stopped on stale nested resolutions,
+  first Hocket (`sceno` 0.1.0), then validation/relationship-recipe
+  (`curation`). The old per-port locks used Cambium `ac9cf4cc`.
+  Renewed the nested resolutions with `cargo update --offline`, including
+  Redshank, Ringdown and Knot-document. See `wc1.txt`, `wc2.txt` and
+  `nested-*.txt`. The application manifests still follow their branches.
+- The five `coordinated-*.txt` push logs show provider push completion at
+  02:56:08 and the fourth host at 02:58:06, local time. Read back all
+  five main tips. The four host locks each had one Cambium `cf1a8085`
+  and one copy of each of the six Scenograph packages at `f4d9e4c`.
+  The published git source was fetched using Woodshed's regular Cargo
+  home (`published-tree.txt`). These are resolution checks. The host
+  tests above ran on the paired sources, not eight full product suites.
+- `tw5.txt` excluded despite compiler success: a concurrent Turnstone
+  commit hook hid guarded web files. `tw6.txt` repeated the web app
+  command without patches at Graphshell `bed9b4b96` and Cambium
+  `9a958ff7`, with stable inputs at both ends.
+- `tw7.txt` excluded for the same reason on the new Cambium. `tw8.txt`
+  compiled and `tn3.txt` and `tn4.txt` each passed 13, but the first
+  Turnstone commit check (`tc1.txt`) caught a split git source after
+  updating Cambium. Four Graphshell packages were at `2a5dbe5d7`; 36
+  at the root and 33 in the web workspace were at `bed9b4b96`.
+  Only two documentation files differ between the revisions.
+  `cargo update --offline -p mere-cartography` from each workspace
+  unified all 40 and 37 respectively. Check every package in a git
+  source, not only the application-facing packages.
+- `tw9.txt`, from Turnstone's `ports/graphshell/web`,
+  `cargo check --offline -j 3 -p graphshell-web --target wasm32-unknown-unknown --features remote-cards-receipt` passed.
+  `tn5.txt`, from the Turnstone root,
+  `cargo test --offline -j 3 -p graphshell --lib -- canvas_reader::`
+  passed 13, 288 filtered. Both used the published git sources without
+  patches: Graphshell `2a5dbe5d7`, Cambium `cf1a8085`, Scenograph `f4d9e4c`.
+- `w3.txt`, from Woodshed `770799de`, `cargo test --offline -j 3 -p woodshed-views --lib stage::`
+  passed 304, 51 filtered, including all four motion tests. Published
+  sources, without patches: Graphshell `bed9b4b96`, Cambium `cf1a8085`,
+  Scenograph `f4d9e4c`.
+- Read back the published branches before removing the alias. Rust sources
+  in Turnstone `79185711` and Woodshed `770799de` had six and five lines
+  containing `CardMotion`, respectively, and zero containing `PhysicsBoard`.
+  Graphshell `2a5dbe5d7` had only the alias. Removed it in `1a0971d99`.
+- `board10.txt` without the alias, Graphshell host, repeated `board9`:
+  22 passed. `cart5.txt`, `cargo test --offline -j 3 -p mere-cartography --features canvas,physics-engine --lib -- card_layouts arrangement_goldens card_motion board_scene board_camera permitted_actions`:
+  37 passed (15 scene, 10 motion, 5 permissions, 3 camera, 3 arrangement,
+  1 all-laws). This reruns the recorded layouts, not the old 378 direct
+  comparisons. The GPU test remains the earlier separate run.
+
+### Scope of the result, 2026-12-27
+
+Rust source search on the nine related main branches after Graphshell
+`1a0971d99` found zero references to the old board name. The four matching
+Zoom hosts are not the complete swatch qualification. The engine targets
+still distinguish library checks from host evidence:
+
+- Independent packages: single-source checks above and the previous
+  independent builds do not by themselves demonstrate old fixture reads
+  and incompatible-version refusals for every native and wasm consumer.
+- One presentation path: Cartography still lacks MapScene and the D8/D9
+  changes. Mere-view still holds a Canvas in `src/view/front.rs` and
+  `src/layout.rs` still defines `separate`. The Isocosm world viewer and
+  Mesocosm leaf changes remain unverified in their own workspaces.
+- Nested content: the earlier tests cover the shared runtime. The real
+  hosts still need their slot, refusal, stale input and reflow checks.
+- Motion and depth: card replacement, layouts and the earlier test terrain
+  are distinct from depth order across Map's direct, seated and GPU paths.
+  There is not yet a changed Map for a paired cost run.
+- Host parity: the web compiler and native harnesses did not compare
+  presented pixels with hit and accessibility bounds. The V8 scales and
+  both negative controls still need native and browser runs. Arrow keys
+  alone reached 39 of 40 in one scene; with `next_stop` all were reachable.
+
+At 03:17 local the M4 was reachable, Graphshell clean at `ab1e70056`,
+one-minute load 2.08, 740 GiB free. It can do the V6 comparison after
+the Map work and source sync. T-PC, Y-PC and Q-PC still reported older
+Graphshell and Turnstone commits. X-PC had no git on the SSH path.
+O-PC ran the checks above. The earlier M4 numbers remain baselines.

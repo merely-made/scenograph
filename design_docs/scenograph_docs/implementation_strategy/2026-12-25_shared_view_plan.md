@@ -1,11 +1,13 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-26.** D1 to D10 are settled. V1 to V3 and V5
-are built in `scenery`. The V4 adapter reproduced the old board's motion.
-Woodshed's Stage tests pass with the local caller replacements. Turnstone's
-web package compiled in the pair; the final practice edits need a recheck.
-The application changes are not released together. V6 to V8 remain open, including Map occurrence
-identity, the other applications and host parity. Evidence is in the
+**Status: in progress, 2026-12-27.** D1 to D10 are settled. V1 to V3 and V5
+are built in `scenery`. V4's card callers now use `sceneshifter` through
+Cartography's `CardMotion`. The old board name is gone. Cambium and its four
+matching wheel handlers landed together. The native reader tests and web
+app build in Turnstone, and Woodshed's Stage tests, passed on published
+dependencies. V6 to V8 remain open: Map occurrence identity and stability,
+the remaining scene hosts, all eight swatch consumer gates and actual native
+and browser comparisons. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -580,6 +582,17 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   Retinue, Turnstone and Woodshed. Include the `graph_canvas_swatch`
   variants when looking for them. Signalman's network view matches
   `Zoom` directly and accepts 0.5 through 3.
+- **F30 (2026-12-27).** Woodshed's Overview and Relationship paths took
+  item translations as world positions. The local origin is not the
+  centre of a scaled footprint, and a parent space can move both. The
+  shared projection now resolves the parent before normalising the
+  centre. This fixes where an existing layout appears; it does not choose
+  the layout or decide which relationships to show.
+- **F31 (2026-12-27).** Signalman's peer mark started at y=910 in a
+  900 px window. A painted rectangle alone does not say a user can
+  press it. With the mark visible the press did capture it, but an
+  outside release delivered a drag end without a click. The network
+  view now selects the held peer on a completed drag, not on cancel.
 
 ## Progress
 
@@ -647,3 +660,25 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   anchor cases pass along with the camera, wheel and parent-space tests.
   Made the shared unit frame comparable so a retained host can save the
   exact drag inverse rather than two rounded endpoints.
+- **2026-12-27.** The displayed board tests include release between paints
+  and keeping the wheel anchor. Turnstone's web application compiled again
+  after the practice changes, and the native reader passed with matching
+  local dependencies. Checked the default and raw swatch paths in Cambium,
+  the recipe wheel against its limits in Knot and rounded zoom in
+  Cleromancy. These checks do not exercise native or browser pixels.
+- **2026-12-27.** Landed the host adapter and displayed frame changes
+  in Graphshell `bed9b4b96`, initially retaining the old name for the
+  application transition. Reproduced F31 and checked all eight Signalman
+  network tests with the paired Cambium checkout.
+- **2026-12-27.** Published Cambium `cf1a8085` and the four matching
+  hosts: Cleromancy `d4cac9b`, Knot-editor `a2a1ab2`, Woodshed `770799de`
+  and Retinue `97428b8186e`. The default wheel carries its anchor. The
+  raw path and named zoom controls remain distinct. The matching callers
+  are four of the eight repositories in F29, not the whole V7 gate.
+- **2026-12-27.** Turnstone `79185711` uses the new reader, practice,
+  product and remote paths. Repeated the native reader tests and the web
+  application build on branch dependencies. Repeated Stage with the
+  published libraries. After both caller branches were free of
+  `PhysicsBoard`, removed the alias in Graphshell `1a0971d99`. The board,
+  camera, permissions, laws and supplied-key tests passed without it.
+  D9's one-body Map fold is separate from the completed card move.
