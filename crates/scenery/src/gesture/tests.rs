@@ -215,12 +215,17 @@ fn dragging_an_item_moves_it_and_dragging_ground_pans_and_glides() {
     );
     stage.ask([
         down(Button::Left, 300.0, 200.0, Modifiers::NONE),
+        to(302.0, 201.0),
         to(310.0, 200.0),
         to(330.0, 190.0),
         up(330.0, 190.0),
     ]);
     assert_eq!(stage.view.camera().offset, Vec2::new(30.0, -10.0));
     assert!(stage.gestures.is_gliding());
+    let velocity = stage.gestures.glide_velocity();
+    stage.gestures.stop_glide();
+    assert!(!stage.gestures.is_gliding());
+    stage.gestures.restore_glide(velocity);
     let mut frames = 0;
     while let Some(ViewRequest::Camera(camera)) = stage.gestures.step(&stage.view) {
         stage.view.set_camera(camera);

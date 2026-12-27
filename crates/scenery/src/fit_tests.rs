@@ -1,4 +1,30 @@
 use super::*;
+
+#[test]
+fn a_fractional_leaf_keeps_the_specimen_fit_bit_for_bit() {
+    let size = Size2::new(420., 150.);
+    let margin = Vec2::new(35., 27.5);
+    let least = Size2::new(1., 1.);
+    for (lo, hi) in [
+        (Vec2::ZERO, Vec2::ZERO),
+        (Vec2::new(-35.125, 13.), Vec2::new(711.25, 13.)),
+        (Vec2::new(7., -120.3), Vec2::new(7., 395.2)),
+        (Vec2::new(3.25, 78210.2), Vec2::new(6.1, 78210.6)),
+    ] {
+        let fit = centred_units([lo, hi], size, margin, least).unwrap();
+        let scale = (350. / (hi.x - lo.x).max(1.)).min(95. / (hi.y - lo.y).max(1.));
+        for p in [lo, hi, Vec2::new(lo.x, hi.y)] {
+            let got = fit(p);
+            let x = 0.5 + (p.x - (lo.x + hi.x) * 0.5) * scale / 420.;
+            let y = 0.5 + (p.y - (lo.y + hi.y) * 0.5) * scale / 150.;
+            assert_eq!(
+                [got.x.to_bits(), got.y.to_bits()],
+                [x.to_bits(), y.to_bits()]
+            );
+        }
+    }
+    assert!(centred_units([], size, margin, least).is_none());
+}
 use crate::test_scenes::Seeded;
 
 /// Cartography's `middle_and_zoom`, as it stood before this crate replaced it.

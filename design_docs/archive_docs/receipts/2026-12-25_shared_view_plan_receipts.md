@@ -635,3 +635,23 @@ yaw again. Three remaining matches, in Turnstone's projection commands
 and Woodshed's relationship views, occur twice each before `79185711`
 and `770799de` respectively. This is a check for repeated code, not
 a claim that the migration shrinks the codebase.
+
+### 2026-12-27. Mounted input and fractional leaves
+
+O-PC, `testing/scenograph/2026-12-27-hosts`. At `077eda2` both
+`native.log` and `wasm32-wasip1.log` passed 633 tests: 9 curation,
+125 scenery, 16 sceneshifter, 45 sceno, 0 backdrops, 114 scenograph,
+273 scenomise and 51 scenotime. Workspace libraries with scenery/spatial,
+the Wasm executable run by Node with scripts/wasi-run.mjs. This includes
+old-format reads and version refusals. These are not browser runs.
+With F45 and F46, `sc3-native.log` and `sc3-wasm32-wasip1.log` each
+passed 126 scenery tests with spatial enabled. Checked the slop before
+a pan, restored velocity, and the previous specimen formula including
+single, horizontal, vertical and large-offset point sets.
+
+M4, same paired directory: hosts1 failed a pre-frame pick at an invisible
+corner. Square marks with rounding must use the rounded outline even in
+the initial unpainted view. hosts2 passed 824, 19 ignored, after the
+correction and a post-paint check. Includes the two-copy pool, delayed
+keyboard move, reordered roots, new homes and lost-root tests. It precedes
+the command and shared pointer changes.

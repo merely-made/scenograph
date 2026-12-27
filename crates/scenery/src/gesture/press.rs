@@ -46,6 +46,20 @@ impl Press {
 }
 
 impl Gestures {
+    /// Target captured at press time, before the movement threshold.
+    pub fn pressed_target(&self) -> Option<Target> {
+        match &self.press.as_ref()?.state {
+            State::Own(own) => Some(own.target),
+            _ => None,
+        }
+    }
+
+    /// The host can show a grabbing cursor without a second drag recognizer.
+    pub fn is_panning(&self, pointer: u64) -> bool {
+        matches!(&self.press, Some(Press { pointer: id, state: State::Own(own) })
+            if *id == pointer && own.dragging && own.drag == DragAction::Pan)
+    }
+
     /// Offers an input to the child it belongs to. `None` when it is the view's own.
     pub(super) fn child_input(
         &mut self,
@@ -222,7 +236,9 @@ impl Gestures {
         let starts = !own.dragging
             && (length_of(at.x - own.from.x, at.y - own.from.y) > slop
                 || own.drag == DragAction::Orbit);
-        let step = Vec2::new(at.x - last.x, at.y - last.y);
+        // Slop delays a drag; it must not leave the canvas behind the hand.
+        let previous = if starts { own.from } else { last };
+        let step = Vec2::new(at.x - previous.x, at.y - previous.y);
         if starts {
             own.dragging = true;
             if let (DragAction::MoveItem, Target::Item(item)) = (own.drag, own.target)

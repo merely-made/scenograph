@@ -315,6 +315,45 @@ pub fn fit_points(
     extent.fit(camera, size, settings)
 }
 
+/// Uniform fit into a fractional leaf. Subtract the centre before scaling:
+/// adding a large camera translation first loses precision on small leaves.
+pub fn centred_units<I: IntoIterator<Item = Vec2>>(
+    points: I,
+    size: Size2,
+    margin: Vec2,
+    least_span: Size2,
+) -> Option<impl Fn(Vec2) -> Vec2 + use<I>> {
+    if !(size.w > 0. && size.h > 0.) {
+        return None;
+    }
+    let settings = FitSettings {
+        insets: Insets {
+            left: margin.x,
+            right: margin.x,
+            top: margin.y,
+            bottom: margin.y,
+        },
+        least_span,
+        ..Default::default()
+    };
+    let camera = Camera::default();
+    let mut extent = Extent::new(&camera, &settings)?;
+    for point in points {
+        extent.add_point(point);
+    }
+    let zoom = extent.fit(&camera, size, &settings)?.zoom;
+    let centre = Vec2::new(
+        (extent.low.x + extent.high.x) * 0.5,
+        (extent.low.y + extent.high.y) * 0.5,
+    );
+    Some(move |at: Vec2| {
+        Vec2::new(
+            0.5 + (at.x - centre.x) * zoom / size.w,
+            0.5 + (at.y - centre.y) * zoom / size.h,
+        )
+    })
+}
+
 /// Fits a flat world rectangle, such as a scene's declared bounds.
 pub fn fit_rect(
     camera: &Camera,

@@ -161,6 +161,20 @@ area = "The stack"
 summary = "Swatch Zoom carries the pointer anchor and each host applies its accepted zoom with the shared camera"
 draws_on = ["shared-view D6", "shared-view D7"]
 
+[decisions."shared-view D11"]
+title = "Map focus commands (Mark, 2026-12-27)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Enter or leave neighborhood focus beside Fit selection without changing fit or key bindings"
+draws_on = ["shared-view D8"]
+
+[decisions."shared-view D12"]
+title = "Recompile during Map focus (Mark, 2026-12-27)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Rebind focus by qualified root and return to the new homes"
+draws_on = ["shared-view D1", "shared-view D8", "spatial-stability D3"]
+
 [decisions."spatial-stability D1"]
 title = "Scope in Scenograph (Mark, 2026-12-24)"
 source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"

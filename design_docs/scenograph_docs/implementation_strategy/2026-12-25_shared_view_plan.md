@@ -1,6 +1,6 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-27.** D1 to D10 are settled. V1 to V3 and V5
+**Status: in progress, 2026-12-27.** D1 to D12 are settled. V1 to V3 and V5
 are built in `scenery`. V4's card callers now use `sceneshifter` through
 Cartography's `CardMotion`. The old board name is gone. Cambium and its four
 matching wheel handlers landed together. The native reader tests and web
@@ -109,6 +109,18 @@ is the option as it was shown.
   accepted, including any rounding, to the shared camera.
 
   Links: area The stack · draws on shared-view D6, shared-view D7 · summary Swatch Zoom carries the pointer anchor and each host applies its accepted zoom with the shared camera
+
+- **D11. Map focus commands (Mark, 2026-12-27).** Refines D8.
+  “Add “Focus neighbors” / “Leave focus” beside Fit selection. Keep fitting
+  and existing shortcuts unchanged. (Recommended)”
+
+  Links: area The stack · draws on shared-view D8 · summary Enter or leave neighborhood focus beside Fit selection without changing fit or key bindings
+
+- **D12. Recompile during Map focus (Mark, 2026-12-27).** Refines D8.
+  “Keep focus on surviving qualified roots, use the new homes on exit,
+  and end focus if the root disappears. (Recommended)”
+
+  Links: area The stack · draws on shared-view D1, shared-view D8, spatial-stability D3 · summary Rebind focus by qualified root and return to the new homes
 
 ### Settled from standing rules, open to rejection
 
@@ -449,6 +461,8 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
   `unfold_corridor`, and focus uses `FocusSession`. The spatial stability
   plan's conditions hold on a Map fixture, and the seed at +12, +12 is gone.
 - Saved maps open unchanged.
+- Enter and leave focus beside Fit selection (D11). Recompile, move the
+  homes, reorder the roots and remove the focused occurrence (D12).
 
 ### V7. The other surfaces
 
@@ -646,6 +660,25 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   test cards at the origin. Supply the coordinates to the paused
   controller and test the frame after a card moves clear as well.
 
+- **F43 (2026-12-27).** Cartography's page-keyed `SlotAssigner` and
+  `gnode_of` repeat the shared seat allocator and its reverse lookup.
+  The page key forced repeated and rectangular items out of the pool.
+  A graph page can own multiple live seats, one per occurrence.
+- **F44 (2026-12-27).** Map focus entry was called from the controller
+  tests only. Fit selection already has a separate camera-only meaning.
+  Turnstone's web toolbar and command dispatch need the focus action.
+
+- **F45 (2026-12-27).** A move within click slop followed by a pan
+  lost the initial pixels in Gestures. Map tests require the entire
+  displacement from the press. Retain the press origin for the first
+  pan step. Expose the active target, panning state and saved velocity
+  rather than recognizing the same drag and glide again in the host.
+- **F46 (2026-12-27).** The Mesocosm specimen diagram projects with
+  SlabCamera, then fits uniformly within a 350 by 95 interior on a
+  420 by 150 leaf. UnitFrame stretches each axis independently. Use
+  Extent's uniform fit, then subtract the centre before scaling to keep
+  the old fractional positions bit for bit.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -759,3 +792,6 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   draws. Tested all four seat counts on three overlapping items. Both
   10,000-page paths met the limits on M4. This doesn't certify live
   nested content or either headed host.
+- **2026-12-27.** Recorded D11 and D12. Verified the engine libraries
+  on Windows and Wasm, including optional depth. Added the uniform
+  fractional fit and the gesture state needed for Map's saved views.

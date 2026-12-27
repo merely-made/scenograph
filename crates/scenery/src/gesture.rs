@@ -297,6 +297,15 @@ impl Gestures {
         self.press.is_none() && self.glide.is_moving()
     }
 
+    /// Motion retained in a host's saved camera, in view units per frame.
+    pub fn glide_velocity(&self) -> Vec2 {
+        self.glide.velocity
+    }
+
+    pub fn restore_glide(&mut self, velocity: Vec2) {
+        self.glide.velocity = velocity;
+    }
+
     pub fn stop_glide(&mut self) {
         self.glide = Glide::default();
     }
