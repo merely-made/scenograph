@@ -445,3 +445,90 @@ one-minute load 2.08, 740 GiB free. It can do the V6 comparison after
 the Map work and source sync. T-PC, Y-PC and Q-PC still reported older
 Graphshell and Turnstone commits. X-PC had no git on the SSH path.
 O-PC ran the checks above. The earlier M4 numbers remain baselines.
+
+## 2026-12-27. World viewer, minimap and fractional leaves
+
+O-PC, `testing/scenograph/2026-12-27-fleet`. These are library and
+compiler checks. The nested workspaces keep the parent's target.
+
+- Isocosm `bd71c0b0`: in `mesocosm`, `cargo test --offline -j 3 -p mesocosm-views --lib`
+  passed 32 tests (`leaf2.txt`), including marker movement, retained picking
+  and replacement. In `cosmograph-host`, `cargo check --offline -j 3 --bin world-graph-viewer --features viewer`
+  passed (`world1.txt`). The root all-files gates passed (`ig1.txt`).
+- Scenograph `f86e7aa`: `cargo test --offline -j 3 -p scenery --lib` with
+  `--all-features` and with `--no-default-features` passed 125 and 104
+  respectively (`sc1.txt`). Includes unequal measured radii, flat axes
+  and coincident centres. X-PC ran 45 Sceno tests at `e52f981`, then
+  at `f86e7aa` checked `scenery --lib --no-default-features` on Linux x86-64,
+  wasm32-unknown-unknown and wasm32-wasip2. The normal dependency tree
+  excluded scenomise, paint_list_api, Graphshell, Cambium and Genet.
+  The two wasm results are builds, not execution of the fixtures.
+- Graphshell `8c0d1d0c4`, from `host`: the 11 layout tests in `mv1.txt`
+  include the five unchanged hashes. `mv2.txt` is an intermediate run.
+  A package-only Cargo refresh split Armillary and Eidetic revisions,
+  then Genet, Dramatis and Inker. After `cargo update --offline`, checking
+  the entire host resolution found one revision per family repository.
+  `cargo test --offline -j 3 -p mere-view --lib --features front-physics,front-images`
+  passed 47 tests (`mv3.txt`), including a fixed pointer under zoom,
+  pan cancellation, reading the same leaf twice, and saved size, selection,
+  placement and camera. Plain (42) and front-canvas (46) also passed (`mv4.txt`).
+
+## 2026-12-27. Paired camera costs, not the MapScene gate
+
+iMac M4, `~/Code/testing/scenograph/2026-12-27-paired`. Graphshell
+`1a0971d99` plus `paired-edits.patch` on both sides. The second executable
+adds `camera.patch`. Built in the graphshell lane with
+`test -j 3 --release -p mere-cartography --features canvas,physics-engine,gpu-nodes --lib`.
+Ran the binaries back to back with `CARTOGRAPHY_SCALE_SIZES=10000`,
+`--ignored --nocapture frame_cost_by_map_size`. Load averages 4.09,
+3.44, 2.88 at both ends. `pair-before.txt`, `pair-camera.txt`. Median ms.
+Rest to select are at the whole-map view. Edits are at the near view
+left by the scale test. Each edit includes its own frame.
+
+| Path | Rest | Pan | Zoom | Select | Title | Page |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Paint before | 4.089 | 4.053 | 4.071 | 4.490 | 0.651 | 1.094 |
+| Paint camera | 3.211 | 3.174 | 3.268 | 4.216 | 0.587 | 1.067 |
+| GPU before | 0.465 | 0.649 | 0.598 | 1.325 | 0.318 | 1.330 |
+| GPU camera | 0.373 | 1.193 | 0.830 | 1.425 | 0.335 | 1.268 |
+
+One pair does not establish a speedup. Repeat with the completed Map.
+With three test threads, then one, 818 passed, 19 ignored and one
+fast-forward budget test failed (`camera.log`, `camera-serial.log`).
+The same isolated test failed three times on **both** binaries. The
+test demanded up to 1,501 simulation ticks from a 360-tick run. On the
+M4 it could run out around frame 28 and report a partial or idle step
+instead of a budget stop. The fixture now allows a lead tick and all 30 full requests;
+the limits and timing assertions are unchanged. With `clock.patch`
+the serial suite passed 819, ignored 19 (`clock.log`). Three isolated
+repeats passed, two at 30/30 and one at 29/30 within budget.
+
+Scenograph `76e7a9a` exposes the same bodies, keys, links and rider offsets
+to a host with a running controller. On O-PC the 16 sceneshifter library
+tests with all features passed (`sh2.txt`), including comparison against
+the running shifter.
+
+## 2026-12-27. Map scene, reader and pointer
+
+Graphshell `7b1905988` on the iMac M4, same command and folder as the camera
+comparison, serial tests. `map1.log`: 819 passed for the first body move.
+`map2.log`: 818 passed, the follow test failed (F35). After presenting the
+fit before aiming, `map3.log`: 820 passed, 19 ignored. The new two-copy
+test uses 84 by 32 and 40 by 60 items, diamond versus square, a pinned
+hold and a seeded one. Reorder between press and release keeps the
+second copy. Removing the first withdraws its action and cancels its press.
+A previous frame is refused. This tests view geometry and input, not pixels.
+
+`pair-map3-before.txt` and `pair-map3-map3.txt`, with load averages
+3.09, 3.01, 2.87. At 10,000 pages, medians in ms. The benchmark and
+baseline executable are the same ones used above.
+
+| Path | Rest | Pan | Zoom | Select | Title + frame | Page + frame |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Paint before | 3.472 | 3.626 | 3.460 | 8.375 | 0.560 | 1.071 |
+| Paint Map | 3.213 | 3.162 | 3.266 | 3.912 | 0.736 | 1.492 |
+| GPU before | 0.334 | 0.954 | 0.599 | 1.156 | 0.319 | 1.371 |
+| GPU Map | 0.325 | 0.671 | 1.214 | 2.004 | 0.476 | 1.734 |
+
+These numbers precede the stability changes. The layer boundary between
+the pooled document and directly painted bodies is still a D5 gap.

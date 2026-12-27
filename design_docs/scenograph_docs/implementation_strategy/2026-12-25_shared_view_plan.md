@@ -5,9 +5,10 @@ are built in `scenery`. V4's card callers now use `sceneshifter` through
 Cartography's `CardMotion`. The old board name is gone. Cambium and its four
 matching wheel handlers landed together. The native reader tests and web
 app build in Turnstone, and Woodshed's Stage tests, passed on published
-dependencies. V6 to V8 remain open: Map occurrence identity and stability,
-the remaining scene hosts, all eight swatch consumer gates and actual native
-and browser comparisons. Evidence is in the
+dependencies. Isocosm's world viewer and Mesocosm minimap use the shared
+fits. Mere-view now presents the solved scene directly. V6 to V8 remain
+open: Map occurrence identity, stacking, motion and stability, complete
+caller checks and actual native and browser comparisons. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -594,6 +595,29 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   outside release delivered a drag end without a click. The network
   view now selects the held peer on a completed drag, not on cancel.
 
+- **F32 (2026-12-27).** A moving player did not change the minimap
+  geometry. Retain the presented view across marker, tint and hold changes;
+  replacing the scene retires the pick. The world viewer can borrow the
+  remote scene instead of cloning every card and relation at paint.
+- **F33 (2026-12-27).** Mere-view already solved the catalog before its
+  front built a second graph or cloned a session graph. A second camera
+  projection and an extra coloured square on every node were avoidable.
+  The front can use the solved catalog, one scene and the swatch's
+  inverse. Reading the picture must not advance the targets.
+- **F34 (2026-12-27).** The scale test timed edits only after running both
+  paths, on whichever path ran last. Adding its separate median edit and
+  median frame would also mix different interactions. Time each pair,
+  with a fresh graph for each path.
+
+- **F35 (2026-12-27).** A fit can change the requested camera before
+  the next paint. An input test simulated a click on that future image,
+  then a drag started a pan. Present the fitted frame before the click.
+  A pending camera change does not retarget the displayed picture.
+- **F36 (2026-12-27).** Graph membership and the reader used to keep
+  separate lifetime registries. A single sparse Map slot can own its
+  action key. A compiled source with two occurrences cannot use a
+  page-keyed seat for both. A bare score ordinal is not a durable key.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -682,3 +706,17 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   `PhysicsBoard`, removed the alias in Graphshell `1a0971d99`. The board,
   camera, permissions, laws and supplied-key tests passed without it.
   D9's one-body Map fold is separate from the completed card move.
+- **2026-12-27.** Isocosm `bd71c0b0` uses BoardScene fitting and shares
+  minimap geometry between painting and picking. Scenograph `f86e7aa`
+  moved measured disc clearance to the fractional leaf, retaining the
+  evaluation order of Mere-view's five recorded layouts.
+- **2026-12-27.** Graphshell `8c0d1d0c4` removed the hidden Canvas from
+  Mere-view. Standard paint and the interaction targets use the same
+  presented items. Map's projection, inverse and fits use scenery. A
+  paired M4 run measured just the camera change, before MapScene and
+  the remaining D5, D8 and D9 work.
+- **2026-12-27.** Graphshell `7b1905988` presents Map bodies from a mounted
+  SceneView. Repeated compiled rows keep their own marks, dimensions,
+  positions, names and actions. Their clicks use the displayed frame.
+  Rebinding matches by source and occurrence, retiring withdrawn copies.
+  This is not the complete stack or stability gate.
