@@ -22,7 +22,7 @@ pub fn world_centre(scene: &Scene, id: InstanceId) -> Option<Vec2> {
 }
 
 /// Coordinates relative to a rectangle. An axis of zero length is centred.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct UnitFrame {
     bounds: Rect,
     inset: f32,

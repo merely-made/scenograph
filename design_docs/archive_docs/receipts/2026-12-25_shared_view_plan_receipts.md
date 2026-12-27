@@ -298,3 +298,19 @@ repositories were found by searching Rust callers, including
   succeeded. Both application locks at the paired check contained one copy
   each of sceno, scenotime, scenograph, scenomise, scenery and sceneshifter
   from Scenograph `eb7f617`.
+
+### 2026-12-26, Woodshed Stage and displayed board
+
+- `w2.txt`, O-PC, Woodshed root, `cargo test --config <callers>/woodshed.toml --offline -j 3 -p woodshed-views --lib stage::`.
+  304 passed, 51 filtered. Includes all four `overview_dynamics::tests`,
+  `clamped_wheel_keeps_an_off_centre_target_at_both_limits`,
+  `sparse_items_use_the_scaled_footprint_in_the_parent_space`,
+  `stage_graph_pan_and_zoom_stay_view_local_and_bounded`, the raw wheel
+  test and the hit/face comparison for Overview, Related and Relationship.
+  The compile log names local mere-cartography, Cambium and Sprigging.
+  This is a library test, not a headed or browser run.
+- `board8.txt` excluded (F26). Graphshell's concurrent pre-commit hook
+  temporarily exposed the old `PhysicsBoard` import to the compiler after
+  local Cartography had compiled with `CardMotion`. E0432 in board.rs.
+- `shared3.txt`, O-PC, `cargo test --offline -j 3 -p scenery --features spatial -p sceneshifter --lib`.
+  With comparable `UnitFrame`: 124 and 15 passed respectively.

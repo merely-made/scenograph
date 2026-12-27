@@ -2,8 +2,9 @@
 
 **Status: in progress, 2026-12-26.** D1 to D10 are settled. V1 to V3 and V5
 are built in `scenery`. The V4 adapter reproduced the old board's motion.
-Caller replacements in Graphshell, Turnstone and Woodshed are in progress,
-not released together. V6 to V8 remain open, including Map occurrence
+Woodshed's Stage tests pass with the local caller replacements. Turnstone's
+web package compiled in the pair; the final practice edits need a recheck.
+The application changes are not released together. V6 to V8 remain open, including Map occurrence
 identity, the other applications and host parity. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
@@ -641,3 +642,8 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   the paired checkout. Practice sizing and cancel handling changed again
   after that check. Neither a compiler check nor the board library tests
   exercise the browser event loop. Checked the swatch inventory (F29).
+- **2026-12-26.** Exercised Woodshed's Stage against the paired local
+  Graphshell and Cambium checkouts. The paused, reduced-motion, pinned and
+  anchor cases pass along with the camera, wheel and parent-space tests.
+  Made the shared unit frame comparable so a retained host can save the
+  exact drag inverse rather than two rounded endpoints.
