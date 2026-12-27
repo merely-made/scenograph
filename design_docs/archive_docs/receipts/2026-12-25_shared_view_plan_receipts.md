@@ -532,3 +532,106 @@ baseline executable are the same ones used above.
 
 These numbers precede the stability changes. The layer boundary between
 the pooled document and directly painted bodies is still a D5 gap.
+
+## 2026-12-27. Map stability and independent checks
+
+Graphshell `0307afc32`, Scenograph `76e7a9a` (all eight packages in the host
+resolution on both hosts). Same folders and M4 test command as above.
+
+- `map4.log` on M4: 819 passed, one old fold assertion wanted byte-identical
+  view positions after expansion. D8 requires corridor clearance. The
+  persistence byte check still passes. `map5.log` caught a fixture import
+  and a declaration ordered after its use. `map6.log` on M4 and
+  `map7.log` on M4 / `map7.txt` on O-PC: 822/823 on the Mac and 2/3
+  on Windows. The extra all-pairs check included directly linked cards.
+  The first hit was with three additions, then with seven after using
+  circumscribed clearance for square bodies. Keep the plan's non-linked
+  assertion and count the linked contacts separately.
+- `map8.txt` on O-PC caught a diagnostic compile error. `map8b.txt`
+  passed four focused tests, including collecting commands with and
+  without seated content. `map8.log` on the M4: 823 passed, 19 ignored.
+  An opt-in test print of command types was removed after the runs.
+- At both sizes, two linked pairs overlapped with seven additions
+  (less than 36 px on both axes, card width 36). With eight additions,
+  5 original pages moved over 1 px after insertion and 10 after opening
+  the fold, compared with the starting grid. At 100 and 1,000 this is
+  5% / 10% and 0.5% / 1%. All 16 cases passed the displacement limits.
+  There were zero non-linked overlaps in the eight-addition crossing
+  checks. The grid has chain edges. Its fresh comparison is the stability
+  plan's spiral solve followed by 30 relaxation steps. Crossings after
+  insertion and opening: 1/2,798 and 2/2,798 at 100; 1/261,735 and
+  2/261,735 at 1,000. These ratios describe that fixture only.
+
+M4 `pair-map8-before.txt`, `pair-map8-map8.txt` at 10,000 pages, same
+paired edit plus frame command. Load 3.27, 3.54, 3.37. Median ms, before
+the final mixed-layer work.
+
+| Path | Rest | Pan | Zoom | Select | Title + frame | Page + frame |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Paint before | 3.189 | 3.676 | 3.539 | 4.159 | 0.568 | 1.045 |
+| Paint stability | 3.448 | 4.188 | 3.576 | 4.967 | 0.822 | 4.248 |
+| GPU before | 0.352 | 0.545 | 0.493 | 1.033 | 0.322 | 1.307 |
+| GPU stability | 0.338 | 1.986 | 1.941 | 1.653 | 0.484 | 4.413 |
+
+## 2026-12-27. Map stacking
+
+Graphshell `d4b79dcae`, same release command on the M4. In the same folder:
+
+- `map9.log`: 823 passed, one failed. Drawing only a prefix on the GPU
+  failed the Metal texture readback. `map10.log` and `map11.log`: 822
+  passed, two failed. Full-body overlap demoted a card that didn't cover
+  the earlier face. The grid row test assumed that any unseated card went
+  to the texture. Check every row against which path paints it instead.
+- `map12.log` and `map13.log`: 824 passed, one failed. The existing
+  texture readback passed. The new move-apart check exposed F42.
+  `map14.log`: 825 passed, 19 ignored. This includes tied depth with
+  0, 1, 2 and 3 pooled seats, a direct body above a seated face,
+  returning to the texture after moving clear and the Metal checks of
+  shapes, colours, links, selection and background.
+- `map14-device.log` on M4, same wrapper, `test --offline -j 3
+  --release -p mere-cartography --features canvas,gpu --test forme_region
+  --test physics_device -- --test-threads=1`: 5 and 3 passed. Includes
+  device repulsion on the shifter and on Map before and after offload.
+  The row flag reader is now compiled only for tests.
+- `pair-map14-before.txt`, `pair-map14-map14.txt`. Same 10,000-page
+  comparison as above. Median ms, load 3.96, 3.44, 3.92 at the start and
+  4.13, 3.48, 3.93 at the end.
+
+| Path | Rest | Pan | Zoom | Select | Title + frame | Page + frame |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Paint before | 3.339 | 3.482 | 3.400 | 4.066 | 0.595 | 1.069 |
+| Paint Map | 3.459 | 3.633 | 3.861 | 5.087 | 0.744 | 3.899 |
+| GPU before | 0.339 | 0.800 | 0.662 | 1.119 | 0.315 | 1.238 |
+| GPU Map | 0.330 | 0.583 | 1.842 | 1.785 | 0.528 | 4.187 |
+
+The texture and command tests are offscreen. Device-scale comparisons
+of actual native and browser hosts and their broken controls remain open.
+
+### Scope check after Map
+
+- Independent packages: X-PC ran the 45 sceno tests and checked
+  `scenery --no-default-features` on Linux and both Wasm targets.
+  Builds don't exercise every consumer's old and incompatible fixtures.
+- Presentation: Map, Mere-view, the world viewer and minimap now have
+  the changes missing at the prior check. The graph boundary still leaks
+  into frame helpers and page-keyed pooled seats. The two-copy test
+  doesn't establish late measurement or saved-map behavior.
+- Nesting: the mixed layer test uses the pooled document. Both live
+  directions of nesting, measurement, refusal, revoked capture and
+  stale delivery across the actual hosts remain to be checked.
+- Motion and depth: all three arrangement tests, Metal readback, the
+  mixed stack, motion tests and the paired timing run passed. The
+  earlier terrain gate is separate. The focus controller tests don't
+  establish host gestures or restore through the complete application.
+- Hosts: the caller runs in this record do not cover every swatch route
+  or the four device scales and two negative controls on each host.
+  In the earlier keyboard check arrows alone reached 39 of 40 in one
+  scene. Arrows with `next_stop` reached all.
+
+A six-line repeat check over the changed Rust paths and shared view
+implementation found and removed the extra Map candidate selector
+(F39). The GPU now consumes the displayed order instead of sorting by
+yaw again. Three remaining matches, in Turnstone's projection commands
+and Woodshed's relationship views, occur twice each before `79185711`
+and `770799de` respectively. This is a check for repeated code, not
+a claim that the migration shrinks the codebase.

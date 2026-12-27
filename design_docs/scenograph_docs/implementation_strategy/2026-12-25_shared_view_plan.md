@@ -6,9 +6,10 @@ Cartography's `CardMotion`. The old board name is gone. Cambium and its four
 matching wheel handlers landed together. The native reader tests and web
 app build in Turnstone, and Woodshed's Stage tests, passed on published
 dependencies. Isocosm's world viewer and Mesocosm minimap use the shared
-fits. Mere-view now presents the solved scene directly. V6 to V8 remain
-open: Map occurrence identity, stacking, motion and stability, complete
-caller checks and actual native and browser comparisons. Evidence is in the
+fits. Mere-view now presents the solved scene directly. Map uses mounted
+occurrences, incremental placement, single-body summaries and reversible
+focus. V6 to V8 remain open for the complete frame, caller and host
+checks, including actual native and browser comparisons. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -618,6 +619,33 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   action key. A compiled source with two occurrences cannot use a
   page-keyed seat for both. A bare score ordinal is not a durable key.
 
+- **F37 (2026-12-27).** Both ingest and navigation seeded new pages at
+  +12,+12. They now use the same edit operation. A folded summary borrows
+  a member's Seiche key but not its position. Project the riders out from
+  that body's centre before publishing positions.
+- **F38 (2026-12-27).** The solver exempts directly linked pairs from
+  residual separation. In a square-card grid with seven additions, two
+  adjacent linked pairs still touch. The non-linked clearance condition
+  passed. Treating linked pairs differently is an open question.
+- **F39 (2026-12-27).** A cross-repository duplicate check found Map's
+  nearest-candidate selector identical to `scenery::cull::keep_first`.
+  Both seats and labels can call the same code.
+
+- **F40 (2026-12-27).** The pooled document painted its seats in CSS
+  stacking order. Equal depths could leave allocation order to decide
+  the front item, while direct faces sat on a separate layer. Give each
+  visible seat its displayed rank and interleave the transformed subtrees
+  with the direct paint runs. The GPU accepts that same order.
+- **F41 (2026-12-27).** Sending everything past the first seat to CPU
+  paint lost disjoint bodies from the GPU texture. Testing the full box
+  of a GPU body was too broad too: two 55.41 px bodies touched along a
+  1.98 px strip, but the earlier icon was inset. Only earlier content
+  drawn above the texture can require a later body to leave it.
+- **F42 (2026-12-27).** A paused Map restores its held coordinates on
+  the next frame. Writing only to the intermediate view left all three
+  test cards at the origin. Supply the coordinates to the paused
+  controller and test the frame after a card moves clear as well.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -720,3 +748,14 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   positions, names and actions. Their clicks use the displayed frame.
   Rebinding matches by source and occurrence, retiring withdrawn copies.
   This is not the complete stack or stability gate.
+- **2026-12-27.** Graphshell `0307afc32` uses `place_neighbors` in both
+  entry paths, `unfold_corridor` on explicit expansion, one controller
+  and one moving summary, and transient occurrence focus with return
+  motion. Map tests cover 1 to 8 new pages at 100 and 1,000, opening a
+  summary during focus, a collision on return and preserving a far home.
+  See F38 for linked cards. These are controller and presentation checks.
+- **2026-12-27.** Graphshell `d4b79dcae` uses displayed ranks for seated
+  and unseated cards, a single pin stream and the same order for GPU
+  draws. Tested all four seat counts on three overlapping items. Both
+  10,000-page paths met the limits on M4. This doesn't certify live
+  nested content or either headed host.
