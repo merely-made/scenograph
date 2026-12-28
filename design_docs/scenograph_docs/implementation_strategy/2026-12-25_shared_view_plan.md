@@ -8,8 +8,10 @@ app build in Turnstone, and Woodshed's Stage tests, passed on published
 dependencies. Isocosm's world viewer and Mesocosm minimap use the shared
 fits. Mere-view now presents the solved scene directly. Map uses mounted
 occurrences, incremental placement, single-body summaries and reversible
-focus. V6 to V8 remain open for the complete frame, caller and host
-checks, including actual native and browser comparisons. Evidence is in the
+focus. Both detail modes met the large-map limits after integration
+with adaptive Map. Native offscreen and headless Chrome scale comparisons
+passed. V6 to V8 remain open for the intake regression, remaining caller
+checks and saved faces (F49 and F50). Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -679,6 +681,34 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   Extent's uniform fit, then subtract the centre before scaling to keep
   the old fractional positions bit for bit.
 
+- **F47 (2026-12-27).** A whole-map result from
+  `canvas::tests::scale::frame_cost_by_map_size` does not imply a pass
+  on the crowded portion of the same map. On M4 the GPU zoom cost
+  exceeded 8 ms there both before and after the mounted input change.
+  Keep those measurements separate. The adaptive Map work changes
+  stacking and caching on the same path.
+
+- **F48 (2026-12-27).** The plain GPU upload in
+  `canvas/node_tier/frame.rs` calculated another solid from the page's
+  look. The graph can still have both a position and a look after an
+  occurrence retires. `canvas/map_scene/upload.rs` now requires the
+  mounted binding and its prepared solid. The page row is the buffer
+  address for links and Seiche, not the item's lifetime.
+
+- **F49 (2026-12-27).** `MapScene`'s arrival adapter in
+  `canvas/map_scene/stability.rs` uses the selection or the first existing
+  page if it finds no attachment. This makes adding an unrelated address
+  capable of relaxing an existing overlap. Turnstone's local intake test
+  requires unchanged existing coordinates in this case. It is not a
+  ruling on whether the ends of a link must clear one another.
+
+- **F50 (2026-12-27).** Mere-view's `view/front.rs` reads saved
+  cartography positions, sizes, paused state and selection but builds
+  glyphs. Cartography also reads saved faces and sprites. The Sprigging
+  leaf receives paint commands; its `PaintCx` has no image-resource
+  registration method. Saved geometry alone does not establish that an
+  image or custom face was restored.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
@@ -790,8 +820,20 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
 - **2026-12-27.** Graphshell `d4b79dcae` uses displayed ranks for seated
   and unseated cards, a single pin stream and the same order for GPU
   draws. Tested all four seat counts on three overlapping items. Both
-  10,000-page paths met the limits on M4. This doesn't certify live
+  10,000-page paths met the whole-map limits on M4. See F47 for crowded
+  zoom. This doesn't certify live
   nested content or either headed host.
 - **2026-12-27.** Recorded D11 and D12. Verified the engine libraries
   on Windows and Wasm, including optional depth. Added the uniform
   fractional fit and the gesture state needed for Map's saved views.
+- **2026-12-27.** Integrated mounted input and focus with the adaptive
+  Map changes. Both standard and adaptive detail passed the 10,000-page
+  frame gate including the crowded region in F47.
+- **2026-12-27.** Graphshell `4d4136958` and `e7f4b50e0` landed the
+  combined changes and the GPU upload boundary. M4 passed both detail
+  modes again after the upload change.
+- **2026-12-27.** Isocosm `43dee302` uses the shared centred fit for
+  founding diagrams. The dimetric projection stays in Isometer. Tested
+  the Turnstone focus controls in Chrome and compared Map, remote board
+  and swatch targets across four scales in each host. The portable
+  intake check in F49 remains open.

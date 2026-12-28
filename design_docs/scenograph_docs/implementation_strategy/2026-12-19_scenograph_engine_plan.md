@@ -1,11 +1,11 @@
 # Scenograph as a layout and presentation engine
 
-**Status: in progress, 2026-12-21.** The eight crates and these documents have
+**Status: in progress, 2026-12-27.** The eight crates and these documents have
 moved to this repository and every consumer takes them from it. D1 to D4
 settle what the engine does, D5 to D8 how it moved, D9 and D10 its first
-release. The shared view runtime is not landed; the
-[shared view plan](2026-12-25_shared_view_plan.md) settles its design and
-carries the work.
+release. The shared view runtime and motion adapter are in use. The
+[shared view plan](2026-12-25_shared_view_plan.md) carries the remaining
+application and host work. A library test is not a host comparison.
 
 Give a host a placed scene and it should be able to display it, move through
 it and pick what is under the pointer without constructing a graph. Give it
@@ -663,3 +663,13 @@ resolved, and no lock was read.
   Cambium's `projection-editor`, and the Lua rule test to Inker's
   `script-didge`. The `authoring` and `editor` features are gone, and no
   manifest here names Cambium or Inker.
+- **2026-12-27.** The contract and layout libraries run natively and
+  under WASI, including old-format reads and incompatible-version refusals.
+  Scenery's tests paint and pick without either host. Its slot and gesture
+  tests cover both embedding directions, reflow, denied children, capture
+  and keyboard traversal. Those tests exercise the host contract, not a
+  live Genet page inside a second mounted scene. Sceneshifter's tests
+  retain supplied keys, reject late samples and exercise holds and restore.
+  Spatial tests cover tilt, lift, elevation and the test hill. See the
+  [shared view receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md)
+  for the separate app, device and host checks.

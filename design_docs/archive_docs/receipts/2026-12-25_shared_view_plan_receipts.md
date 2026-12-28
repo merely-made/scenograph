@@ -655,3 +655,122 @@ the initial unpainted view. hosts2 passed 824, 19 ignored, after the
 correction and a post-paint check. Includes the two-copy pool, delayed
 keyboard move, reordered roots, new homes and lost-root tests. It precedes
 the command and shared pointer changes.
+
+### 2026-12-27. Map input, focus and crowded zoom
+
+O-PC, same hosts directory. `cart1.log` failed at the route endpoint
+adapter; `cart2.log` and `cart3.log` passed 24 and 39 focused tests.
+M4, `~/Code/testing/scenograph/2026-12-27-paired`: hosts3 failed the
+withdrawn-action test. A refused move must still allow selecting the
+pressed item on release. After the correction hosts4 passed 825, 19
+ignored. hosts4-device passed five Forme region and three physics
+device tests. These are offscreen device tests.
+
+M4 release, 10,000 pages, same test as above. Files
+`pair-hosts4-before.txt` and `pair-hosts4-after.txt` use the retained
+baseline and the candidate in succession. Median milliseconds, each
+edit including its own frame:
+
+| Path | Rest | Pan | Zoom | Select | Title | Page |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Paint before | 3.743 | 3.817 | 3.825 | 10.804 | 0.785 | 1.411 |
+| Paint after | 3.737 | 4.285 | 4.244 | 5.839 | 0.741 | 3.888 |
+| GPU before | 0.344 | 0.639 | 0.568 | 1.336 | 0.324 | 1.579 |
+| GPU after | 0.407 | 0.961 | 0.796 | 1.879 | 0.753 | 5.084 |
+
+The whole map fits. In the crowded view GPU zoom took 9.620 ms at
+4,264 icons, including 8.76 ms in the faces phase. The earlier
+`pair-map14-map14.txt` also missed at 8.946 ms. This corrects the scope
+of the earlier pass. Repeat both detail modes on the combined code.
+
+### 2026-12-27. Combined detail and mounted input
+
+M4, same directory. Combined `e8ac3d928` with `49c11e54e`. The face
+renderer borrows the address of the occurrence's page. `combined1.log`
+passed 830, 20 ignored. `combined1-device.log` passed 5 Forme region and
+3 physics tests. The two ignored release tables ran separately, one
+thread at a time, with `CARTOGRAPHY_SCALE_SIZES=10000`. Files
+`pair-combined1-{before,after,adaptive}.txt` retain uptime, the prior
+binary, standard detail and adaptive detail in succession. The following
+are the **largest** reported medians among whole, busy and near, in
+milliseconds. Title and page include the edit and its own frame.
+
+| Detail and path | Rest | Pan | Zoom | Select | Title | Page |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard paint | 1.768 | 1.906 | 2.359 | 3.352 | 0.636 | 3.903 |
+| Standard GPU | 1.589 | 2.114 | 2.059 | 3.508 | 0.585 | 4.519 |
+| Adaptive paint | 1.085 | 1.550 | 1.533 | 2.140 | 0.643 | 3.528 |
+| Adaptive GPU | 0.436 | 1.866 | 1.856 | 1.522 | 0.602 | 4.374 |
+
+Specifically, the crowded GPU zoom with 4,264 visible took 1.713 ms
+standard and 0.465 ms adaptive. Both detail modes pass the 8 and 16 ms
+limits here. This is the Map frame test, not end-to-end host latency.
+
+### 2026-12-27. GPU upload and host readbacks
+
+Graphshell `4d4136958` is the merge above. `e7f4b50e0` also sources the
+plain GPU body from the mounted solid and the location from Map's
+position source. M4 `combined2.log` passed 831 tests, 20 ignored.
+`combined2-device.log` passed five region and three physics tests.
+The same two release tables ran separately after this change
+(`pair-combined2-{before,after,adaptive}.txt`). Largest medians as above:
+
+| Detail and path | Rest | Pan | Zoom | Select | Title | Page |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Standard paint | 1.648 | 1.637 | 1.715 | 2.508 | 0.706 | 4.146 |
+| Standard GPU | 1.611 | 2.021 | 2.261 | 3.541 | 0.555 | 4.544 |
+| Adaptive paint | 1.060 | 1.558 | 1.543 | 2.154 | 0.645 | 3.742 |
+| Adaptive GPU | 0.430 | 2.003 | 1.521 | 1.984 | 0.541 | 4.267 |
+
+Verified the tested tree against the published commit before updating
+the M4 checkout. O-PC `gl1.log` and `gl2.log` include hooks and pushes.
+
+O-PC, `testing/scenograph/2026-12-27-hosts`. Turnstone's native
+`tn1.log` passed 20 reader and command tests with the paired Cartography
+checkout. The first device run needed the renderer's tile cache (tn2).
+The next read local AccessKit bounds without the parent transforms (tn3).
+The corrected run (tn4, tn4-bounds) used the absolute placement and
+the native root scale. The browser needed the published focus API and
+the host tree trait (web1 to web4). The first mirror lookup missed the
+swatch button's text name (browser1). Browser2 used the button too.
+
+Each of tn4 and browser2 compared all 12 combinations of Map, remote
+board and swatch at device scales 0.75, 1, 1.5 and 2. Each comparison
+also rejected the previous frame and the three-pixel shift. The swatch
+paints a ten-unit glyph inside a 44-unit target. Tests compare the paint
+and hit extents separately. These are Windows GPU texture readbacks and
+headless Chrome compositor captures against the web mirror, not a test
+with a physical assistive device. The earlier checkpoints precede the
+final dependency refresh.
+
+### 2026-12-27. Published dependencies and negative controls
+
+O-PC, same hosts directory. Paired the Turnstone worktree with Graphshell
+`e7f4b50e0` and Scenograph `3d74c32`. `tn6.log` and `tn6-bounds.log`
+passed all twelve native comparisons; `web5.log` and `browser5.log`
+passed all twelve in Chrome. For every row both the displaced and
+earlier-frame target failed the same comparator. Readbacks and target
+records are under `tn6/` and `browser5/`. At 1x the web test also sent
+pointer events to select the page, open View controls, enter focus, leave
+focus and confirm the command changed back. It activated the swatch's
+node too. See `browser5/focused.png`. The previous `browser3` reached
+the same input checks but timed out exiting Chrome.
+
+`tn5.log` ran the portable host library: 294 passed, 8 ignored, 1 failed.
+The passing cases cover the reader, saved scenes, edited projections,
+offers, motion and command availability. In
+`local_intake::tests::intake_ingest_preserves_existing_layout_and_physics_while_selecting_new_member`,
+adding an unrelated address moved an existing page at (23, 11) to
+(−21.297373, 11). This is a separate check from clearing linked pairs.
+
+Cambium's `v7a-cambium.log` passed 23 swatch tests and
+`v7a-cleromancy.log` passed the ambient rounded-wheel anchor. Mesocosm's
+first diagram attempt borrowed the coordinate list while trying to
+consume it. Iterating by reference fixed that. The binary filter in
+`v7b-isocosm.log` matched zero tests. `v7c-isocosm.log` used the library:
+the independent body map and seven other founding tests passed. Three
+additional simulation assertions failed: relevant flows in the generated
+population, offsite population change and the original at the displayed
+tick after comparing edits. `v7c-views.log` passed all 33 view tests.
+Isocosm `43dee302`: `ig1.log` is the all-files gate and `ic1.log`
+is the two-file commit, normal hooks and publication.
