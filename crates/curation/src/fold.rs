@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 
 pub const FOLD_RECORD_VERSION: u16 = 2;
 
+pub const FOLD_BEFORE_STAND_INS: &str = "a fold record before stand-ins";
+
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct FoldId(String);
@@ -70,37 +72,13 @@ pub struct FoldRecord {
     pub boundary_policy: FoldBoundaryPolicy,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct FoldRecordV1 {
-    pub version: u16,
-    pub id: FoldId,
-    pub source_scope: String,
-    pub members: Vec<String>,
-    pub boundary_policy: FoldBoundaryPolicy,
-}
-
-impl FoldRecordV1 {
-    pub fn migrate(self) -> FoldRecord {
-        FoldRecord {
-            version: FOLD_RECORD_VERSION,
-            id: self.id,
-            source_scope: self.source_scope,
-            members: self.members,
-            stand_in: FoldStandIn::Summary { label: None },
-            rule: None,
-            label: None,
-            boundary_policy: self.boundary_policy,
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum FoldRecordError {
     UnsupportedVersion {
         found: u16,
     },
     MissingStandIn,
-    NotVersionOne,
+    OldForm(&'static str),
     TooFewMembers {
         count: usize,
     },
@@ -117,10 +95,9 @@ impl fmt::Display for FoldRecordError {
                 write!(f, "fold record version {found} is not supported")
             },
             Self::MissingStandIn => write!(f, "a version 2 fold record names no stand-in"),
-            Self::NotVersionOne => write!(
-                f,
-                "a version 1 fold record carries a stand-in, rule or label"
-            ),
+            Self::OldForm(form) => {
+                write!(f, "in an old form this build does not read ({form})")
+            },
             Self::TooFewMembers { count } => {
                 write!(f, "a fold needs at least two members, found {count}")
             },
@@ -259,19 +236,7 @@ impl TryFrom<FoldRecordWire> for FoldRecord {
 
     fn try_from(wire: FoldRecordWire) -> Result<Self, Self::Error> {
         let record = match wire.version {
-            1 => {
-                if wire.stand_in.is_some() || wire.rule.is_some() || wire.label.is_some() {
-                    return Err(FoldRecordError::NotVersionOne);
-                }
-                FoldRecordV1 {
-                    version: 1,
-                    id: wire.id,
-                    source_scope: wire.source_scope,
-                    members: wire.members,
-                    boundary_policy: wire.boundary_policy,
-                }
-                .migrate()
-            },
+            1 => return Err(FoldRecordError::OldForm(FOLD_BEFORE_STAND_INS)),
             FOLD_RECORD_VERSION => Self {
                 version: FOLD_RECORD_VERSION,
                 id: wire.id,
@@ -383,30 +348,23 @@ mod tests {
     }
 
     #[test]
-    fn a_saved_version_one_record_migrates_on_load() {
-        let v1 = format!(
-            r#"{{"version":1,"id":"{}","source_scope":"session:alpha/graph:current","members":["{A}","{C}"],"boundary_policy":"BundleByRelationFamily"}}"#,
+    fn a_saved_version_one_record_is_refused_by_name() {
+        let fields = format!(
+            r#""id":"{}","source_scope":"session:alpha/graph:current","members":["{A}","{C}"],"boundary_policy":"BundleByRelationFamily""#,
             id()
         );
-        let fold: FoldRecord = serde_json::from_str(&v1).expect("v1 loads");
-        assert_eq!(
-            fold,
-            FoldRecord {
-                version: 2,
-                id: id(),
-                source_scope: "session:alpha/graph:current".into(),
-                members: vec![A.into(), C.into()],
-                stand_in: FoldStandIn::Summary { label: None },
-                rule: None,
-                label: None,
-                boundary_policy: FoldBoundaryPolicy::BundleByRelationFamily,
-            }
+        let v2 = format!(r#"{{"version":2,{fields},"stand_in":{{"Summary":{{}}}}}}"#);
+        assert!(serde_json::from_str::<FoldRecord>(&v2).is_ok());
+        let v1 = format!(r#"{{"version":1,{fields}}}"#);
+        let error = serde_json::from_str::<FoldRecord>(&v1)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            error.contains(&format!(
+                "in an old form this build does not read ({FOLD_BEFORE_STAND_INS})"
+            )),
+            "{error}"
         );
-        assert!(fold.validate().is_ok());
-        let written = serde_json::to_string(&fold).unwrap();
-        assert!(written.starts_with(r#"{"version":2,"#), "{written}");
-        let explicit: FoldRecordV1 = serde_json::from_str(&v1).unwrap();
-        assert_eq!(explicit.migrate(), fold);
     }
 
     #[test]
@@ -424,22 +382,18 @@ mod tests {
             r#"{{"version":1,{base},"stand_in":{{"Summary":{{}}}}}}"#
         ))
         .unwrap_err();
-        assert!(error.to_string().contains("version 1"), "{error}");
+        assert!(error.to_string().contains(FOLD_BEFORE_STAND_INS), "{error}");
     }
 
     #[test]
-    fn invalid_saved_members_are_refused_before_and_after_migration() {
-        for version in [1, 2] {
-            for members in [vec![A], vec![B, A], vec![A, A]] {
-                let mut wire = serde_json::json!({
-                    "version": version, "id": "saved-fold", "source_scope": "s",
-                    "members": members, "boundary_policy": "BundleByRelationFamily"
-                });
-                if version == 2 {
-                    wire["stand_in"] = serde_json::json!({"Summary": {}});
-                }
-                assert!(serde_json::from_value::<FoldRecord>(wire).is_err());
-            }
+    fn invalid_saved_members_are_refused() {
+        for members in [vec![A], vec![B, A], vec![A, A]] {
+            let wire = serde_json::json!({
+                "version": FOLD_RECORD_VERSION, "id": "saved-fold", "source_scope": "s",
+                "members": members, "stand_in": {"Summary": {}},
+                "boundary_policy": "BundleByRelationFamily"
+            });
+            assert!(serde_json::from_value::<FoldRecord>(wire).is_err());
         }
     }
 }
