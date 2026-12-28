@@ -774,3 +774,51 @@ population, offsite population change and the original at the displayed
 tick after comparing edits. `v7c-views.log` passed all 33 view tests.
 Isocosm `43dee302`: `ig1.log` is the all-files gate and `ic1.log`
 is the two-file commit, normal hooks and publication.
+
+### 2026-12-27. Caller sweep and Turnstone integration
+
+O-PC, same hosts directory. Each tested workspace resolved its moved
+packages at one Scenograph revision, `3d74c32`. The eight repositories
+in F29 now have these focused checks on published dependencies:
+
+| Caller | Check | Result |
+| --- | --- | --- |
+| Cambium | v7a-cambium, swatches | 23 passed |
+| Cleromancy | v7a-cleromancy, rounded wheel | 1 passed |
+| Graphshell | gv1, Mere-view with physics and images; gv1-board, board tests | 47 and 22 passed |
+| Isocosm | v7c-views and v7c-isocosm, above | 33 and 8 passed, 3 simulation failures |
+| Knot-editor | v7a-knot-editor, recipe scene | 16 passed |
+| Retinue | v7a-retinue, Signalman desktop network face | 8 passed |
+| Turnstone | tn12, canvas reader and viewer commands | 20 passed, 1 ignored and run separately in tn11 |
+| Woodshed | v7a-woodshed, Stage | 304 passed |
+
+This tests the view paths, not the entire application suites. The
+identity check used the actual child workspaces, including Signalman
+desktop rather than the Retinue root. The four-repository six-line
+check over the changed Rust files (`window-check.py`) found no new
+repeated block outside the excluded test and scale fixture paths. It
+cannot detect the same algorithm written differently.
+
+Turnstone `9b3dd727` combined with `9a6dcec7` in `d6d6afd1`. The
+first two hook runs (`tc1`, `tc2`) caught multiple Cambium and Genet
+revisions. The third passed. The first merge check (`tmerge`) found
+the native lock predated the new Map detail setting. Renewed Pandect
+and aligned Seiche with the browser. Final native and web workspaces:
+Graphshell `e7f4b50e0`, Mere `9f85453f`, Cambium `ce7d53af`, Genet
+`6fb78426`, Seiche `750ecc62`. The tracked manifests still follow main.
+
+`web6.log` and `browser6.log` passed on the merged tree, as did
+`tn11.log` and `tn11-bounds.log`. All 24 comparisons rejected the
+previous frame and a target shifted right by three physical pixels.
+`browser6/focused.png` shows Leave focus beside Fit selection with
+the adaptive controls. The merge and push checks passed (`tmerge2`,
+`tland`). After refreshing Cartography in the primary checkout, the
+20 reader and command tests passed there too (`tmain.log`).
+
+`intake-main.log` reproduced F49 on parent `9a6dcec7` with its unchanged
+lock (Graphshell `49c11e54e`). The same assertion failed with the same
+coordinates on the merged tree before and after the native refresh
+(`tn7.log`, `tn10.log`, 294 passed, 1 failed, 8 ignored each). Three
+older test executables on O-PC still pass that assertion. The failure
+predates the focus controls and remains open. It is not the linked-pair
+clearance question.

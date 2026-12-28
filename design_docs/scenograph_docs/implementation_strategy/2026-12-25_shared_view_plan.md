@@ -10,8 +10,10 @@ fits. Mere-view now presents the solved scene directly. Map uses mounted
 occurrences, incremental placement, single-body summaries and reversible
 focus. Both detail modes met the large-map limits after integration
 with adaptive Map. Native offscreen and headless Chrome scale comparisons
-passed. V6 to V8 remain open for the intake regression, remaining caller
-checks and saved faces (F49 and F50). Evidence is in the
+passed, including Turnstone's merged focus and Map detail controls.
+All eight swatch repositories have focused checks. V6 to V8 remain open
+for the intake regression, saved faces (F49 and F50) and live nested
+content in the hosts. Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -837,3 +839,8 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   the Turnstone focus controls in Chrome and compared Map, remote board
   and swatch targets across four scales in each host. The portable
   intake check in F49 remains open.
+- **2026-12-27.** Turnstone `d6d6afd1` combines the focus controls
+  with per-view Map detail. The 24 device comparisons passed again on
+  the merge. Verified F49 separately on its parent `9a6dcec7`. See the
+  receipts for the eight repositories, including the distinction
+  between the display tests and the wider application suites.
