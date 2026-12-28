@@ -1,11 +1,12 @@
 # Scenograph as a layout and presentation engine
 
-**Status: in progress, 2026-12-27.** The eight crates and these documents have
+**Status: landed, 2026-12-28.** The eight crates and these documents have
 moved to this repository and every consumer takes them from it. D1 to D4
 settle what the engine does, D5 to D8 how it moved, D9 and D10 its first
 release. The shared view runtime and motion adapter are in use. The
-[shared view plan](2026-12-25_shared_view_plan.md) carries the remaining
-application and host work. A library test is not a host comparison.
+[shared view plan](2026-12-25_shared_view_plan.md) covers the applications
+and host comparisons. Its [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md)
+distinguish the library, nested device, Windows host and browser checks.
 
 Give a host a placed scene and it should be able to display it, move through
 it and pick what is under the pointer without constructing a graph. Give it
@@ -129,10 +130,15 @@ remote snapshot + accepted diffs ───────────────�
 Keep the six packages independently usable. The projection wire requires
 `sceno` and `scenotime`, not a dependency on the view, an editor, a GPU or
 physics. Keep `incipit::curation` as a re-export of the same types. Preserve
-fold migration and version refusal, `Score::received`, saved recipe and
+the current fold format and version refusals, `Score::received`, saved recipe and
 arrangement IDs, snapshots and typed WIT conversions. Change the source of
 each package once per consumer graph. Two copies with equal names and
 versions still produce different Rust types.
+
+Graphshell long-runs D88 (B-G3) supersedes the original migration
+requirement for the version 1 fold. Refuse that record by name as
+“a fold record before stand-ins” and leave it untouched. Version 2
+still reads its explicit stand-in.
 
 Split Cartography (`graphshell/host/crates/canvas/cartography/src/canvas.rs`)
 by inputs, not by file name:
@@ -673,3 +679,17 @@ resolved, and no lock was read.
   Spatial tests cover tilt, lift, elevation and the test hill. See the
   [shared view receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md)
   for the separate app, device and host checks.
+- **2026-12-28.** Ran all eight libraries again on Windows and Node WASI.
+  Graphshell's `mere-view/src/tests/source/nested.rs` now drives a live
+  Genet document between two scenes. It uses the existing slot, gesture
+  and leaf contracts, including measured reflow and refusal after display.
+  This is an offscreen device test. The hosting plan still owns admission
+  policy. Shared-view D13 to D15 settle intake, saved faces and clearance.
+- **2026-12-28.** Turnstone preserves existing positions on unrelated
+  intake. Native and web hosts compare paint, hit and accessibility
+  edges and reject both stale and shifted targets. Saved edits, view
+  restoration, projection offers and input have host coverage. The
+  browser uses the graph focus handler for remote board presses.
+- **2026-12-28.** Applied Graphshell long-runs D88 to the format
+  boundary above. `crates/curation/src/fold.rs` now distinguishes
+  the named pre-stand-in refusal from unknown versions.

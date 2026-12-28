@@ -17,10 +17,10 @@ This is the canonical index of this repository's active design documents
 
 ## Index of active documents (`scenograph_docs/`)
 
-- [Scenograph engine](scenograph_docs/implementation_strategy/2026-12-19_scenograph_engine_plan.md): **in progress, 2026-12-27**; shared view and optional motion adapter in use, host-supplied content, the repository split and its consumer inventory.
+- [Scenograph engine](scenograph_docs/implementation_strategy/2026-12-19_scenograph_engine_plan.md): **landed, 2026-12-28**; shared view and optional motion adapter in use, nested Genet device and host comparisons, the repository split and its consumer inventory.
 - [Occurrence pins](scenograph_docs/implementation_strategy/2026-12-21_occurrence_pins_plan.md): **plan, 2026-12-21**; pinning one appearance of a repeated source, its precedence over the source pin and the score format change.
 - [Spatial stability and reversible focus](scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md): **landed, 2026-12-24**; low-displacement neighbor insertion and fold corridor expansion over seeded items, paired with view-ephemeral neighborhood focus outside `SeedBook`.
-- [Shared view](scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md): **in progress, 2026-12-27, D1 to D12 settled, V1 to V5 built, both Map timing modes and both device-scale comparisons passed, V6 to V8 open**; one geometry for paint, clicks and accessibility, slots, gestures, motion, spatial rendering and the family callers.
+- [Shared view](scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md): **landed, 2026-12-28, D1 to D15**; shared geometry, slots, gestures, motion, depth, intake and saved faces across the family callers. V8 compares Windows offscreen and headless Chrome.
 - [Scene contract note](scenograph_docs/technical_architecture/2026-07-22_scene_contract_note.md): note, 2026-07-22; the first `sceno` slice.
 - [Scenotime epoch and diff note](scenograph_docs/technical_architecture/2026-07-22_scenotime_epoch_diff_note.md): note, 2026-07-22; scene epochs and diffs.
 

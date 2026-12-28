@@ -822,3 +822,200 @@ coordinates on the merged tree before and after the native refresh
 older test executables on O-PC still pass that assertion. The failure
 predates the focus controls and remains open. It is not the linked-pair
 clearance question.
+
+## 2026-12-28. Intake, saved faces, nested content and the engine
+
+O-PC evidence below is in `Code/testing/scenograph/2026-12-27-hosts`.
+M4 evidence is in `~/Code/testing/scenograph/2026-12-27-paired`. D13,
+D14 and D15 resolve F49, F50 and the question in F38 respectively.
+
+### Contracts, motion and depth
+
+At Scenograph `e6515d1` plus document edits,
+`cargo test --offline -j 3 --workspace --lib --features scenery/spatial`
+passed 634 tests on Windows and the same 634 with
+`--target wasm32-wasip1` and the Node runner (`sc4-native.log`,
+`sc4-node.log`). In crate order: 9 curation, 126 scenery, 16
+sceneshifter, 45 sceno, 0 backdrops, 114 scenograph, 273 scenomise,
+51 scenotime. These include fold migration and bad versions, occurrence
+precedence, repeated sources and late input, the recorded gesture script,
+supplied Seiche keys in different insertion orders, rebind and removal
+of sampled bodies, held and authored positions, lift against elevation,
+tilted picks and hill occlusion. The hill is the D3 test field.
+Arrow-only traversal on the earlier 40-item fixture reached 39; reading
+order with `next_stop` reaches every item.
+
+`independent4.log`: separate `--lib --no-default-features` checks of
+sceno, mere-curation, scenograph, scenomise and scenery. Their normal
+dependency trees excluded both hosts and the paint API. Scenery passed
+105 tests without defaults and 121 with only paint and spatial enabled.
+Its no-default library also checked for wasm32-unknown-unknown,
+wasm32-wasip2 and x86_64-unknown-linux-gnu (`independent4-targets.log`).
+These last three are compilation checks.
+
+### Map on M4
+
+The six Cartography file hashes matched O-PC. Release library
+`--features canvas,physics-engine,gpu-nodes`, one test thread:
+833 passed, 20 ignored (`faces1.log`). Includes paused grabs, both
+arrangement golden fixtures, the mixed and unrelated arrival tests,
+the 100 and 1,000 page checks, fold expansion and reversible focus.
+`faces1-device.log`: 5 region tests and 3 Metal physics tests passed.
+On O-PC `arrival1.log` passed the six Map scene tests. No change to
+the directly linked clearance exemption.
+
+`canvas::tests::scale::frame_cost_by_map_size`, 10,000 pages.
+Largest median in ms across the two paths and all applicable windows,
+including the busy window. The last two columns include the edit frame.
+The retained baseline and both detail modes ran consecutively
+(`pair-faces1-{before,after,adaptive}.txt`). These are frame preparation
+measurements, not end-to-end latency.
+
+| Build | Rest | Pan | Zoom | Select | Title | Page |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earlier baseline | 3.517 | 3.772 | 5.441 | 4.522 | 0.588 | 1.470 |
+| Standard | 2.191 | 2.047 | 2.132 | 3.149 | 0.661 | 5.135 |
+| Adaptive | 1.266 | 1.927 | 1.869 | 2.826 | 0.774 | 5.309 |
+
+### Leaf resources and a live document
+
+Cambium `ae30be71`: `leaf4.log`, 31 Cambium, 44 Rootstock and
+7 Sprigging focused tests. The image controls cover malformed RGBA,
+two local keys spliced into one frame, repeated captures, replacement,
+native and portable translation. `leaf1.log` had a test type error.
+`leaf3.log` assumed an image was the whole splice, but the leaf has
+surrounding clips. The test now checks the exact image count and keys.
+`leaf2.log` and `leaf5.log` used Genet `e249984d` and `215e5bfb`.
+On the latter, 836 Cambium and 74 Sprigging tests passed. Rootstock
+passed 464, ignored 19 and failed the same three tests at
+`semantics/text/measure/tests.rs:171`: a 20 px selection box versus
+a 16 px monospace shape. Those text checks remain red on O-PC.
+
+Graphshell `host`, Mere-view with `front-physics,front-images` and
+`--include-ignored` passed 51 tests (`faces7.log`), including replacement
+of the face provider during a pan. Bare overrides an embedded sprite,
+missing artwork stays bare, and the host can withdraw and restore its
+favicon and custom pixels without changing the saved scene.
+`nested7/nested-{assigned,scrolled,measured,withdrawn}.png` are Windows
+Genet/Netrender device readbacks. A saved scene painted by Mere-view
+occupies a Genet custom leaf in a scenery slot. At 610 by 190 the outer
+card clips the lower face. A 30 px document scroll moves the painted
+favicon without changing the inner camera. The inner camera then zooms.
+Genet reflows to a measured 590 by 460 and the lower face becomes
+visible. The test routes keyboard and pointer events, loses capture,
+withdraws the slot, checks the next frame for stale pixels, refuses
+input and rejects old measurements before and after remount.
+
+Earlier attempts: `faces1.log` caught a module path, `faces2.log` ran
+49 tests against the local Cambium checkout. `nested3` caught the card
+border matching a broad red threshold. The test checks exact source
+colours and the outside pixels. `nested4` exposed the full panel's
+header allowance; a standalone leaf uses the existing canvas-only mode.
+`faces5.log` expected a cancellation even after withdrawal. The final
+test distinguishes live cancellation from the stricter refusal (F51).
+`faces6.log` passed the isolated device test on the published Cambium
+dependency before the provider-change test was added.
+
+Graphshell `88f2619f2` passed its normal commit and push checks.
+The six Cartography files in the M4 runs matched the published blobs
+before the fast-forward. Turnstone's root and browser workspaces
+both resolved that revision, Cambium `ae30be713`, Genet `215e5bfb6`,
+and Scenograph `e6515d196` (`tres3.log` dry run, `tres4.log` applied).
+
+### Host controls
+
+O-PC `tn13.log`: a saved-scene address at the origin covered the
+asserted target. Moved the authored target and adjusted the camera
+to keep the same device position. `tn14.log` treated revocation as
+cancellation; the two controls now check their different outcomes
+(F51). `tn15.log` and `tn15-bounds.log` passed on the prior resolution.
+
+`browser7.log` and `browser9.log`: a board click selected the card
+but the arrow did not reach it. The probe also caught the old
+measurement injecting pointer events during touch (F52 and F53).
+`browser8` and `browser10`: Enter on a focused page enters Document
+scope. The editor is in Panes → Document tools → Open details. The
+projection editor and scene controls are in Inspector. Practice
+requires its dataset and workspace attribute. The longer composition
+script was still running at the old timeout, not a passing result.
+`browser11` verified the reopened metadata, camera restore after pan,
+projection and practice routes. The edit itself was still running at
+60 seconds, so the runner now waits for the scenario's terminal result.
+
+### Published dependency checks, O-PC
+
+Turnstone `98562597` passed the normal commit and push hooks, including
+both Clippy runs and convergence in four workspaces (`tpub1.log`).
+
+- Graphshell `88f2619f2`: `board5.log`, 22 host board tests;
+  `map5.log`, 24 Cartography tests covering scene placement, motion,
+  permissions and unchanged arrangement goldens. `bare5.log`, 49
+  Mere-view tests on `front-canvas` alone. The one ignored device test
+  ran with physics and image decode in `faces7.log`.
+- Turnstone `tn16.log`: `cargo test --offline -j 3 -p graphshell --lib
+  -- --test-threads=3`, 295 passed, 8 ignored. The unchanged
+  `intake_ingest_preserves_existing_layout_and_physics_while_selecting_new_member`
+  passed. The `x = 23` check that caught F49 is still present.
+- `tn17.log`: explicitly ran the ignored native scale test. The app
+  saved a view, edited a member, changed and restored the camera and
+  checked the edited name. A mounted board offer reached the reader.
+  Touch selected a card, a drag changed its position, cancellation
+  restored it, permission withdrawal kept the last allowed position
+  and the next drag was refused. Keyboard traversal moved focus.
+- `web12.log`, `browser12.log`: rebuilt the browser workspace with
+  `remote-cards-receipt` and ran the board in Chrome. `browser13.log`
+  reran all surfaces with stricter coordinate and focus checks and
+  `--product`. In `browser13/board-input.json` a press selected 5.
+  Right focused 6 without moving the selection. Touch changed both
+  x intervals from [240,360) to [264,384); cancellation restored
+  both. The offer at revision 2 changed 0005 to A005, preserving
+  focus, selection and bounds. Chrome also exercised the swatch and
+  Map's Focus neighbors and Leave focus (`browser13/focused.png`).
+- In the same temporary Chrome profile the application scenario
+  runner saved the title and tags, reopened the saved graph on a new
+  page, saved a scene, panned, verified that the camera differed,
+  and restored its camera and geometry. Inspector loaded a projection
+  with three occurrences. The practice workspace switched to Compare
+  and back to Relations. All five scenario results were `ok`, including
+  `browser13/saved_edit.json`. These are application scenarios, not
+  CDP-generated keystrokes in each form field.
+- `tn17-bounds.log` and `browser13.log`: Map, remote board and swatch
+  at 0.75, 1, 1.5 and 2, Windows Genet device readback and headless
+  Chrome WebGL2 with SwiftShader. 24 comparisons passed. The largest
+  gap between pick and accessibility edges on either host was 0.5
+  physical px. All 24 prior frames had the same picks and failed by
+  frame number. All 24 shifts of 3 physical px failed. This measures
+  host rendering and the accessibility trees, not a physical display,
+  screen reader or touch device.
+
+### Identity and ownership
+
+`id5.log` and `id6.log`: 14 lockfiles including both Turnstone workspaces,
+Graphshell host, Mesocosm and Signalman desktop. One identity per
+moved package in each workspace using it. Different independent
+workspaces still resolve different commits. The Retinue and Mere
+roots do not resolve any of the eight packages.
+
+`window5.log` and the published comparison `window6.log` checked
+this change against Cambium `ce7d53af`,
+Graphshell `2e471aa16` and Turnstone `d6d6afd1`: zero new repeated
+six-line windows outside tests and scale fixtures. The semantic
+check matters too. Cartography uses its existing icon and inset
+code and Genet's image lookup. Sprigging carries resources through
+the leaf frame, not a second image cache. Mere-view delegates standard
+marks to scenery. The board uses the graph's existing focus request,
+the shown view for picks and scenery for gestures. The scenarios use
+the existing runner, saved graph and practice data.
+
+### Concurrent change to the version boundary
+
+Scenograph `eb07976` landed while Turnstone was in its hooks. Graphshell
+long-runs D88, B-G3 supersedes the fold migration check above. Repeated
+the workspace library run with spatial enabled: 634 Windows and 634 Node
+WASI tests passed (`sc5-native.log`, `sc6-node.log`), including
+`a_saved_version_one_record_is_refused_by_name` on both. The version 1
+fold now fails as “a fold record before stand-ins”. The supported dataset
+fixtures still read. `sc5-node.log` failed to find the runner relative
+to the curation crate. The successful rerun used the absolute path to
+`scripts/wasi-run.mjs`. The host runs above resolved `e6515d196`; they
+do not attest to the later fold-format change in application storage.

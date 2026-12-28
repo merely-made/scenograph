@@ -1,6 +1,6 @@
 # The shared view: scenery and sceneshifter
 
-**Status: in progress, 2026-12-27.** D1 to D12 are settled. V1 to V3 and V5
+**Status: landed, 2026-12-28.** D1 to D15 are settled. V1 to V3 and V5
 are built in `scenery`. V4's card callers now use `sceneshifter` through
 Cartography's `CardMotion`. The old board name is gone. Cambium and its four
 matching wheel handlers landed together. The native reader tests and web
@@ -11,9 +11,13 @@ occurrences, incremental placement, single-body summaries and reversible
 focus. Both detail modes met the large-map limits after integration
 with adaptive Map. Native offscreen and headless Chrome scale comparisons
 passed, including Turnstone's merged focus and Map detail controls.
-All eight swatch repositories have focused checks. V6 to V8 remain open
-for the intake regression, saved faces (F49 and F50) and live nested
-content in the hosts. Evidence is in the
+All eight swatch repositories have focused checks. Portable intake,
+saved faces and board keyboard focus pass on the integrated hosts.
+A Windows device test embeds the saved view in a Genet document inside
+another scene and withdraws it after display. The host comparisons use
+Windows offscreen and headless Chrome. The wider Rootstock text and
+Isocosm simulation failures are outside those checks.
+Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
 A placed scene should be shown, moved through and clicked the same way in
@@ -26,8 +30,9 @@ authority for the finished boundary.
 
 ## Decisions
 
-Each answer below is an option Mark chose on a question card. The quoted text
-is the option as it was shown.
+Quoted options are as shown to Mark. D13 to D15 record his combined reply:
+“Take the recommendations on intake and saved faces, leave linked-card
+clearance as is, and keep going.”
 
 - **D1. Map is a scene (Mark, 2026-12-25).** Refines scenograph-engine D1.
   “Map becomes a scene (Recommended). Cartography keeps a scene of item ids,
@@ -125,6 +130,26 @@ is the option as it was shown.
   and end focus if the root disappears. (Recommended)”
 
   Links: area The stack · draws on shared-view D1, shared-view D8, spatial-stability D3 · summary Rebind focus by qualified root and return to the new homes
+
+- **D13. Intake (Mark, 2026-12-28).** Refines D8.
+  “For an unrelated arrival, place only the newcomer around fixed existing
+  bodies. Keep incremental movement for actual new neighbors. (Recommended)”
+  A fallback placement centre is not an edge. In a mixed batch the
+  unrelated group cannot disturb the result of the linked edit.
+
+  Links: area The stack · draws on shared-view D8, spatial-stability D2 · summary Unrelated arrivals place around fixed existing bodies without changing durable holds
+
+- **D14. Saved faces (Mark, 2026-12-28).** Refines D7.
+  “Keep the saved choice. Draw available faces through Cartography and
+  leave the body bare when an asset or custom provider is absent. (Recommended)”
+
+  Links: area The stack · draws on shared-view D5, shared-view D7 · summary Mere-view retains the saved face and paints only available content through Cartography
+
+- **D15. Clearance (Mark, 2026-12-28).** Applies D8.
+  “leave linked-card clearance as is”. Non-linked obstacles must clear;
+  directly linked pairs remain exempt.
+
+  Links: area The stack · draws on shared-view D8, spatial-stability D2 · summary Preserve the non-linked clearance contract and linked-pair exemption
 
 ### Settled from standing rules, open to rejection
 
@@ -465,6 +490,9 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
   `unfold_corridor`, and focus uses `FocusSession`. The spatial stability
   plan's conditions hold on a Map fixture, and the seed at +12, +12 is gone.
 - Saved maps open unchanged.
+- Intake with and without motion preserves existing positions and roles
+  for unrelated additions. Check linked, mixed and repeated arrivals (D13,
+  D15) and Turnstone's portable intake.
 - Enter and leave focus beside Fit selection (D11). Recompile, move the
   homes, reorder the roots and remove the focused occurrence (D12).
 
@@ -473,7 +501,7 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
 | Surface | Done when |
 | --- | --- |
 | Remote boards | Clicks, keyboard, drag requests and accessibility bounds work. Items in a nested space land where the space puts them. Fold and item accessibility keys cannot collide |
-| Mere-view | Uses `scenery` directly. The hidden Cartography canvas and `separate()` are gone |
+| Mere-view | Uses `scenery` directly. The hidden Cartography canvas and `separate()` are gone. Check available and absent faces, including provider withdrawal, against D14 |
 | Cambium swatches | `GraphViewport`, label layout and hit bounds come from `scenery`. Wheel zoom holds the point under the pointer. The eight repositories that call the swatch build and pass |
 | Turnstone web product and practice views | Their own fits and `to_screen` are gone |
 | Woodshed Stage | Overview, related and relationship views use `scenery`; board motion uses `sceneshifter` |
@@ -644,7 +672,7 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
 - **F38 (2026-12-27).** The solver exempts directly linked pairs from
   residual separation. In a square-card grid with seven additions, two
   adjacent linked pairs still touch. The non-linked clearance condition
-  passed. Treating linked pairs differently is an open question.
+  passed. D15 retains that distinction.
 - **F39 (2026-12-27).** A cross-repository duplicate check found Map's
   nearest-candidate selector identical to `scenery::cull::keep_first`.
   Both seats and labels can call the same code.
@@ -702,14 +730,39 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   page if it finds no attachment. This makes adding an unrelated address
   capable of relaxing an existing overlap. Turnstone's local intake test
   requires unchanged existing coordinates in this case. It is not a
-  ruling on whether the ends of a link must clear one another.
+  ruling on whether the ends of a link must clear one another. D13 keeps
+  the fallback as a centre only. D15 retains the exemption in F38.
 
 - **F50 (2026-12-27).** Mere-view's `view/front.rs` reads saved
   cartography positions, sizes, paused state and selection but builds
   glyphs. Cartography also reads saved faces and sprites. The Sprigging
   leaf receives paint commands; its `PaintCx` has no image-resource
   registration method. Saved geometry alone does not establish that an
-  image or custom face was restored.
+  image or custom face was restored. D14 keeps the choice in the scene
+  even if an asset is absent. Sprigging now carries image resources
+  with the leaf and rekeys them as it joins a frame.
+
+- **F51 (2026-12-28).** Capture loss and withdrawal differ. Losing
+  capture while a slot is live sends one cancel. A refused slot receives
+  nothing, even a cancel. Dropping a binding invalidates its late
+  measurements. On a board, revoking permission to drag ends a permitted
+  move as a release, while cancelling the pointer restores its start.
+  See `scenery/src/gesture/press.rs` and Cartography's
+  `canvas/tests/permitted_actions.rs`.
+
+- **F52 (2026-12-28).** A board press in Turnstone web stops at
+  `web_tree/gestures.rs` before Cambium can focus the graph. Chrome
+  showed card 5 as selected and focused while the page body still had
+  the keyboard. Focusing the canvas alone moved browser focus to the
+  mirror but left the graph key handler inactive. Ask the existing
+  graph focus handler to take focus as well, without selecting a Map
+  member or sending a second press.
+
+- **F53 (2026-12-28).** The original device test sent context clicks
+  across the board to measure hit bounds. With a touch held down,
+  this changed the gesture under test. Read the displayed frame under
+  its stamp, resolve the expected reader key and scan with the same
+  `item_at` as the gesture handler. Test actual presses separately.
 
 ## Progress
 
@@ -844,3 +897,15 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   the merge. Verified F49 separately on its parent `9a6dcec7`. See the
   receipts for the eight repositories, including the distinction
   between the display tests and the wider application suites.
+- **2026-12-28.** Recorded Mark's D13 to D15. Cartography groups linked
+  arrivals before fallback placements, omitting later arrivals from
+  the active solve. Only the fallback solve fixes existing bodies in
+  its temporary layout. Both M4 detail modes passed on both paint paths.
+  Mere-view now resolves saved faces through Cartography. A changed
+  provider refreshes paint without restarting the current gesture.
+  Cambium `ae30be71` carries pixels through the native and portable
+  frames and retained fragments. The nested device test covers F51.
+- **2026-12-28.** Turnstone retained the original intake assertion
+  and took up D13. Web board presses request browser and graph focus.
+  The host comparisons now cover saved edits, camera restoration,
+  offers, keyboard and touch. Bounds probes leave gestures untouched.

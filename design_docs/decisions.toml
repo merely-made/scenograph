@@ -175,6 +175,27 @@ area = "The stack"
 summary = "Rebind focus by qualified root and return to the new homes"
 draws_on = ["shared-view D1", "shared-view D8", "spatial-stability D3"]
 
+[decisions."shared-view D13"]
+title = "Intake (Mark, 2026-12-28)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Unrelated arrivals place around fixed existing bodies without changing durable holds"
+draws_on = ["shared-view D8", "spatial-stability D2"]
+
+[decisions."shared-view D14"]
+title = "Saved faces (Mark, 2026-12-28)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Mere-view retains the saved face and paints only available content through Cartography"
+draws_on = ["shared-view D5", "shared-view D7"]
+
+[decisions."shared-view D15"]
+title = "Clearance (Mark, 2026-12-28)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md"
+area = "The stack"
+summary = "Preserve the non-linked clearance contract and linked-pair exemption"
+draws_on = ["shared-view D8", "spatial-stability D2"]
+
 [decisions."spatial-stability D1"]
 title = "Scope in Scenograph (Mark, 2026-12-24)"
 source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
