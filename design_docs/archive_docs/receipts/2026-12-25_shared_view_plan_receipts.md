@@ -889,7 +889,7 @@ surrounding clips. The test now checks the exact image count and keys.
 On the latter, 836 Cambium and 74 Sprigging tests passed. Rootstock
 passed 464, ignored 19 and failed the same three tests at
 `semantics/text/measure/tests.rs:171`: a 20 px selection box versus
-a 16 px monospace shape. Those text checks remain red on O-PC.
+a 16 px monospace shape. Those text checks failed on this revision.
 
 Graphshell `host`, Mere-view with `front-physics,front-images` and
 `--include-ignored` passed 51 tests (`faces7.log`), including replacement
@@ -1019,3 +1019,12 @@ fixtures still read. `sc5-node.log` failed to find the runner relative
 to the curation crate. The successful rerun used the absolute path to
 `scripts/wasi-run.mjs`. The host runs above resolved `e6515d196`; they
 do not attest to the later fold-format change in application storage.
+
+### 2026-12-28. Rootstock follow-up
+
+Cambium `a8b61887`, a descendant of `ae30be71`, switched editable
+text in `owned_layout/text_measure.rs` to selection clusters. On O-PC
+`leaf6.log`, the same three library suites passed: 836 Cambium, 467
+Rootstock (19 ignored) and 74 Sprigging. This resolves all three text
+failures in `leaf5.log`. The Turnstone comparisons above were on the
+earlier Cambium revision.

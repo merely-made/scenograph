@@ -15,8 +15,9 @@ All eight swatch repositories have focused checks. Portable intake,
 saved faces and board keyboard focus pass on the integrated hosts.
 A Windows device test embeds the saved view in a Genet document inside
 another scene and withdraws it after display. The host comparisons use
-Windows offscreen and headless Chrome. The wider Rootstock text and
-Isocosm simulation failures are outside those checks.
+Windows offscreen and headless Chrome. The wider Rootstock library
+rerun passed. The earlier Isocosm simulation failures are outside the
+view checks.
 Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
