@@ -13,14 +13,18 @@ This is the canonical index of this repository's active design documents
 - This repository takes nothing from Cambium, Inker or Graphshell
   (`scenograph-engine D6`). Undo, panels and saving over a draft are Cambium's
   `projection-editor`. Do not add an edge back.
+- Keep selection scale, Focus appearances, afterglow and motion in the
+  view. Hosts resolve user styles and authorize durable edits. Only an
+  explicit command can apply a comparison position to the map
+  (spatial-stability D5 and D6).
 - `PROJECT_DESCRIPTION.md` does not exist yet.
 
 ## Index of active documents (`scenograph_docs/`)
 
 - [Scenograph engine](scenograph_docs/implementation_strategy/2026-12-19_scenograph_engine_plan.md): **landed, 2026-12-28**; shared view and optional motion adapter in use, nested Genet device and host comparisons, the repository split and its consumer inventory.
 - [Occurrence pins](scenograph_docs/implementation_strategy/2026-12-21_occurrence_pins_plan.md): **plan, 2026-12-21**; pinning one appearance of a repeated source, its precedence over the source pin and the score format change.
-- [Spatial stability and reversible focus](scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md): **landed, 2026-12-24**; low-displacement neighbor insertion and fold corridor expansion over seeded items, paired with view-ephemeral neighborhood focus outside `SeedBook`.
-- [Shared view](scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md): **landed, 2026-12-28, D1 to D15**; shared geometry, slots, gestures, motion, depth, intake and saved faces across the family callers. V8 compares Windows offscreen and headless Chrome.
+- [Spatial stability and reversible focus](scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md): **in progress, 2026-12-30**. Combine peripheral vision, semantic magnification and afterglow, customize styles, enlarge or gather references and choose how each view places new neighbours.
+- [Shared view](scenograph_docs/implementation_strategy/2026-12-25_shared_view_plan.md): **landed, 2026-12-28, D1 to D15**; shared geometry, slots, gestures, motion, depth, intake and saved faces across the family callers. V8 compares Windows offscreen and headless Chrome. Composable Focus checks are planned separately.
 - [Scene contract note](scenograph_docs/technical_architecture/2026-07-22_scene_contract_note.md): note, 2026-07-22; the first `sceno` slice.
 - [Scenotime epoch and diff note](scenograph_docs/technical_architecture/2026-07-22_scenotime_epoch_diff_note.md): note, 2026-07-22; scene epochs and diffs.
 

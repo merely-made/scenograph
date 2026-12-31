@@ -223,3 +223,18 @@ source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial
 area = "The stack"
 summary = "Focus pulls an enclosing fold's stand-in as a unit and unfolds in place only on explicit expand"
 draws_on = ["spatial-stability D1", "spatial-stability D2"]
+
+[decisions."spatial-stability D5"]
+title = "Temporary Focus and placement policies (Mark, 2026-12-25)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
+area = "The stack"
+summary = "Enlarge selected items or gather temporary appearances in Focus and choose placement per view with free space tried first"
+draws_on = ["shared-view D8", "spatial-stability D2", "spatial-stability D4"]
+amends = ["spatial-stability D3"]
+
+[decisions."spatial-stability D6"]
+title = "Composable Focus (Mark, 2026-12-28)"
+source = "design_docs/scenograph_docs/implementation_strategy/2026-12-24_spatial_stability_plan.md"
+area = "The stack"
+summary = "Compose peripheral vision, semantic magnification and afterglow per view and explore user styling and layout across applications"
+draws_on = ["shared-view D11", "shared-view D12", "spatial-stability D5"]

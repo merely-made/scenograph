@@ -21,6 +21,11 @@ view checks.
 Evidence is in the
 [receipts](../../archive_docs/receipts/2026-12-25_shared_view_plan_receipts.md).
 
+**Planned follow-up.** [Spatial stability D5 and D6](2026-12-24_spatial_stability_plan.md#decisions)
+extend D8 with temporary appearances, placement choices and composable
+Focus. The earlier results cover today's view. The extra checks below
+remain open.
+
 A placed scene should be shown, moved through and clicked the same way in
 every application, with one computation deciding where an item is painted,
 where it is clicked and what a screen reader is told. This plan builds the
@@ -257,6 +262,47 @@ pub struct ItemGeometry {
 Paint, picking, link ends, label obstacles and accessibility bounds all read
 this record. None of them computes a position again.
 
+### Focus appearances and styles
+
+Proposed extension for [composable Focus](2026-12-24_spatial_stability_plan.md#composable-focus).
+Keep selection scaling usable without the optional `focus` feature.
+Pass resolved scale and style values into the view. Only the placement
+integration needs `scenomise`. The host owns CSS, theme resolution,
+permitted content and authoring.
+
+Illustrative Rust for the identity change, extending the existing
+[references](../../../crates/scenery/src/refs.rs). A comparison is a
+gesture target in its own right.
+
+```rust
+pub enum Origin { Item(ItemRef), Fold(FoldRef) }
+pub enum AppearanceRef {
+    Base(Origin),
+    Comparison { origin: Origin, session: u64, generation: u64, slot: u32 },
+}
+```
+
+- Project the base first. Choose detail using those bounds and the
+  permitted budget. Keep detail history per appearance while a comparison
+  exists. Today's `Choices` keys by instance. Reusing that key for both
+  pictures would let one change the other's detail.
+- Derive one final geometry per appearance. Apply scale once about its
+  projected centre. Preserve the camera, solver footprint and original
+  allocation. Invalidate old and new bounds, dependent links and labels.
+  Resolve exact stack ties by stable appearance order for paint and pick.
+  Transform input through the same record. A fading trace adds no hit area.
+- Address capture, traversal, semantics and local drags by appearance.
+  Give the comparison its own accessibility key for its lifetime.
+  Revalidate the origin in the current frame for commands such as
+  **Move here**. Use the fold reference for a summary. Never borrow a
+  hidden member's identity or duplicate a live input lease. On refusal
+  remove all withdrawn content and use only an allowed fallback.
+- On removal, dismissal or rebind, end stale captures once and retire the
+  old handles. Carry qualified roots per D12, applying D2 for remote
+  ambiguity. Use current homes. Keep all effects, motion samples and
+  comparison drags out of scene revisions, physics targets, pins and seeds.
+  Schedule wakes only for active changes and pending expirations.
+
 ### Camera and fit
 
 ```rust
@@ -376,7 +422,7 @@ are not reused inside an epoch even though petgraph reuses node indices.
 ## Invariants
 
 1. **One geometry.** The painted bounds, the pick and the accessibility bounds
-   of an item in a frame come from the same `ItemGeometry`.
+   of each appearance in a frame come from the same `ItemGeometry`.
 2. **Topmost painted is topmost picked.** Both sort by `StackKey`.
 3. **A reference names one occurrence.** An `ItemRef` with another view, an
    earlier epoch or a retired instance resolves to nothing. It is never
@@ -433,9 +479,11 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
   either one, the old reference resolves to the same occurrence or to nothing.
 - For 1,000 seeded scenes, the item picked at a point is the last one painted
   there, checked against the painted shapes by an independent rasteriser.
-- With `StackRule::Authored` and a flat camera, `pick` agrees with
-  `SceneTables::pick` on the same scenes.
-- A patched view equals a fresh one after random edit sequences.
+- With `StackRule::Authored`, a flat camera and no view overrides, `pick`
+  agrees with `SceneTables::pick` on the same scenes.
+- A patched view equals a fresh one given the same view state after random
+  edit sequences. Extend with [spatial stability F1](2026-12-24_spatial_stability_plan.md#f1-enlarge-a-selection)
+  for hits on enlarged edges and culling near the viewport.
 - `--no-default-features` builds without `scenomise` and `paint_list_api`, on
   native, `wasm32-unknown-unknown` and `wasm32-wasip2`.
 
@@ -459,6 +507,9 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
   requests. The defaults reproduce Map's present gestures.
 - Arrow keys reach the nearest item in a direction, every item is reachable,
   and the order read by a screen reader names the same targets.
+- Follow up with [spatial stability F2](2026-12-24_spatial_stability_plan.md#f2-compare-and-dismiss).
+  Keyboard and pointer distinguish a reference from its original. Closing
+  Focus discards only local state and returns keyboard focus safely.
 
 ### V4. Motion
 
@@ -467,7 +518,9 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
   where the role says.
 - A sample taken before a rebind or a removal is discarded.
 - `PhysicsBoard`'s callers run on `sceneshifter` and the type is gone.
-- Map's recorded layouts are unchanged with supplied keys.
+- Map's recorded layouts are unchanged with supplied keys. Check that
+  leaving Living map restores current solved targets and no comparison
+  creates a body.
 
 ### V5. Depth
 
@@ -496,6 +549,13 @@ force: consumers need the view, and Map's motion needs `sceneshifter`.
   D15) and Turnstone's portable intake.
 - Enter and leave focus beside Fit selection (D11). Recompile, move the
   homes, reorder the roots and remove the focused occurrence (D12).
+
+For the [spatial stability follow-up](2026-12-24_spatial_stability_plan.md#feature-targets-and-done-conditions),
+run F1 to F3 on the same graph in Atlas, Workbench and Living map, with
+both detail settings. Check scoped overrides and fallbacks with F4.
+A free-space insertion leaves existing positions intact. Peek and Enter
+keep the parent fold. Only Expand here requests corridor placement. S1 to
+S3 gate durable edits. S4 measures the edit through its next frame.
 
 ### V7. The other surfaces
 
@@ -765,10 +825,17 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   its stamp, resolve the expected reader key and scan with the same
   `item_at` as the gesture handler. Test actual presses separately.
 
+- **F54 (2026-12-28).** [ViewInput](../../../crates/scenery/src/view.rs)
+  has motion and lift inputs. [Target](../../../crates/scenery/src/refs.rs)
+  identifies an item, link, fold, region or ground. The proposed selection
+  scale and independent comparison identity remain to be added.
+
 ## Progress
 
 - **2026-12-25.** Read the code and every consumer, settled D1 to D8 and wrote
   this design.
+- **2026-12-25.** Aligned the planned V1, V3, V4 and V6 checks with
+  spatial-stability D5 for selection scale, Gather and placement policies.
 - **2026-12-25.** Built V1. Four choices were made while writing it.
   `SceneView::present` returns a stamp and the view answers for the frame, so
   bounds for a screen reader are read when asked for and cost Map nothing per
@@ -910,3 +977,6 @@ All from reading the code on 2026-12-25 at scenograph 2067c4f and graphshell
   and took up D13. Web board presses request browser and graph focus.
   The host comparisons now cover saved edits, camera restoration,
   offers, keyboard and touch. Bounds probes leave gestures untouched.
+- **2026-12-28.** Reconciled the spatial stability checks with the built
+  view and D9 to D12. Added D6 of spatial stability to the follow-up,
+  including per-view detail choices, reference identity and host styling.
